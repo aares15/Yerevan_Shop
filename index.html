@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Shop with Side Cart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f8f8;
+      padding-bottom: 70px;
+      /* Space for bottom nav */
+    }
+
+    header {
+      background: #333;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+    }
+
+    .products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .product {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      margin: 10px;
+      padding: 10px;
+      width: 200px;
+      text-align: center;
+    }
+
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      margin-top: 5px;
+      border-radius: 5px;
+    }
+
+    /* Bottom Nav Styles */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1001;
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      color: #555;
+      font-size: 12px;
+    }
+
+    .nav-item.active {
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Page Visibility */
+    .page {
+      display: none;
+      padding: 20px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 5px;
+      padding: 16px;
+      position: fixed;
+      z-index: 1002;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%);
+      font-size: 17px;
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 90px;
+    }
+
+    /* Cart Page Styles (Replacing side panel) */
+    #cartPage {
+      background: #fff;
+      min-height: 100vh;
+    }
+
+    .cart-summary {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      text-align: right;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      gap: 15px;
+    }
+
+    .cart-item img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .cart-item span {
+      flex: 1;
+    }
+
+    .qty-btn {
+      background: #eee;
+      color: #333;
+      padding: 5px 10px;
+      border: 1px solid #ddd;
+    }
+
+    .cart-buy-btn {
+      background: #28a745;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cart-buy-btn:hover {
+      background: #218838;
+    }
+
+    .bulk-buy-btn {
+      width: 100%;
+      background: #ffc107;
+      color: #000;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      cursor: pointer;
+      display: none;
+      /* Hidden if cart is empty */
+    }
+
+    .bulk-buy-btn:hover {
+      background: #e0a800;
+    }
+
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 10% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 600px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .close-btn {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: black;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      border-radius: 5px;
+    }
+
+    #modalDesc {
+      text-align: left;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    /* Full Screen Overlay */
+    .full-screen-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      z-index: 2000;
+      padding: 20px;
+      box-sizing: border-box;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .full-screen-overlay input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: #333;
+      padding: 0;
+    }
+
+    /* Categories UI Improvements */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      padding: 20px 0;
+    }
+
+    .category-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .category-card .icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .category-card span {
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Erevan Shop</h1>
+  </header>
+
+  <div id="toast" class="toast">Added to cart!</div>
+
+  <div id="homePage" class="page active">
+    <div class="products" id="mcProductsContainer"></div>
+  </div>
+
+  <div id="categoriesPage" class="page">
+    <h2>Categories</h2>
+    <div class="category-grid">
+      <div class="category-card" onclick="selectCategory('Phones')">
+        <span class="icon">📱</span>
+        <span>Phones</span>
+      </div>
+      <div class="category-card" onclick="selectCategory('Console')">
+        <span class="icon">🎮</span>
+        <span>Console</span>
+      </div>
+      <div class="category-card" onclick="selectCategory('Audio')">
+        <span class="icon">🎧</span>
+        <span>Audio</span>
+      </div>
+      <div class="category-card" onclick="selectCategory('Beauty')">
+        <span class="icon">💄</span>
+        <span>Beauty</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartPage" class="page">
+    <h2>🛒 Your Cart</h2>
+    <button id="bulkBuyBtn" class="bulk-buy-btn" onclick="startBulkPurchase()">Buy All Items</button>
+    <div id="cartItems">Your cart is empty.</div>
+    <div class="cart-summary" id="cartTotal"></div>
+  </div>
+
+  <div id="profilePage" class="page">
+    <h2>👤 Profile</h2>
+    <p>Please log in to account</p>
+    <button onclick="openLogin()">Log In</button>
+    <button style="background:#007bff;" onclick="openSignup()">Sign Up</button>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('homePage', this)">
+      <span class="nav-icon">🏠</span>
+      Home
+    </div>
+    <div class="nav-item" onclick="switchTab('categoriesPage', this)">
+      <span class="nav-icon">📂</span>
+      Categories
+    </div>
+    <div class="nav-item" onclick="switchTab('cartPage', this)">
+      <span class="nav-icon">🛒</span>
+      Cart <span id="cartBadge"></span>
+    </div>
+    <div class="nav-item" onclick="switchTab('profilePage', this)">
+      <span class="nav-icon">👤</span>
+      Profile
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="modalImg" class="modal-img" src="" alt="">
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <h3 id="modalPrice"></h3>
+      <button id="modalAddToCartBtn">Add to Cart</button>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="full-screen-overlay">
+    <button class="back-btn" onclick="closeLogin()">←</button>
+    <h2>Log In</h2>
+    <input type="text" placeholder="Enter mobile number or Email">
+    <button style="width:100%; margin-top:10px;" onclick="alert('Proceeding...')">Continue</button>
+  </div>
+
+  <!-- Sign Up Overlay -->
+  <div id="signupOverlay" class="full-screen-overlay">
+    <button class="back-btn" onclick="closeSignup()">←</button>
+    <h2>Sign Up</h2>
+    <input type="email" id="signupEmail" placeholder="Enter your Email">
+    <input type="text" id="signupName" placeholder="Enter your name">
+    <input type="text" id="signupLastname" placeholder="Enter Last name">
+    <button style="width:100%; margin-top:10px;" onclick="sendVerificationCode()">Register</button>
+  </div>
+
+  <!-- Verification Overlay -->
+  <div id="verifyOverlay" class="full-screen-overlay">
+    <button class="back-btn" onclick="closeVerify()">←</button>
+    <h2>Verification</h2>
+    <p>Please enter the 4-digit code sent to your email.</p>
+    <input type="text" id="verificationCodeInput" placeholder="Enter 4-digit code">
+    <button style="width:100%; margin-top:10px;" onclick="verifyCode()">Verify</button>
+  </div>
+
+  <!-- Purchase Overlay -->
+  <div id="purchaseOverlay" class="full-screen-overlay">
+    <button class="back-btn" onclick="closePurchase()">←</button>
+    <h2>Complete Purchase</h2>
+    <p id="purchaseProductInfo"></p>
+    <input type="email" id="purchaseEmail" placeholder="Enter your email to receive confirmation">
+    <button style="width:100%; margin-top:10px;" onclick="confirmPurchase()">Buy Now</button>
+  </div>
+
+  <script>
+    const exchangeRate = 390; // 1$ = 390֏
+    const API_URL = 'http://localhost:4000';
+
+    // Ստուգում localStorage-ից
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
+
+    function addToCart(name, price, img) {
+      const item = cart.find(p => p.name === name);
+      if (item) { item.qty++; }
+      else { cart.push({ name, price, qty: 1, img }); }
+      saveCart();
+      renderCart();
+      showToast("Added to cart!");
+    }
+
+    function removeItem(index) { cart.splice(index, 1); saveCart(); renderCart(); }
+    function increaseQty(index) { cart[index].qty++; saveCart(); renderCart(); }
+    function decreaseQty(index) { if (cart[index].qty > 1) { cart[index].qty--; } else removeItem(index); saveCart(); renderCart(); }
+
+    function renderCart() {
+      const cartItems = document.getElementById('cartItems');
+      const cartTotal = document.getElementById('cartTotal');
+      cartItems.innerHTML = '';
+      let total = 0;
+      if (cart.length === 0) { cartItems.innerHTML = "Դատարկ է"; cartTotal.textContent = ''; return; }
+      cart.forEach((item, index) => {
+        const productIndex = mcProducts.findIndex(p => p.name === item.name);
+        const clickAttr = productIndex !== -1 ? `onclick="openModal(${productIndex}, true)"` : '';
+        const cursorStyle = productIndex !== -1 ? `style="cursor:pointer"` : '';
+
+        total += item.price * item.qty;
+        cartItems.innerHTML += `
+      <div class="cart-item">
+        <img src="${item.img}" alt="${item.name}" ${clickAttr} ${cursorStyle}>
+        <span ${clickAttr} ${cursorStyle}>${item.name}</span>
+        <div>
+          <button class="qty-btn" onclick="decreaseQty(${index})">-</button>
+          <span>${item.qty}</span>
+          <button class="qty-btn" onclick="increaseQty(${index})">+</button>
+        </div>
+        <span>${item.price * item.qty * exchangeRate}֏</span>
+        <div style="display:flex; align-items:center;">
+          <button class="cart-buy-btn" onclick="startPurchase(mcProducts[${productIndex}])">Buy</button>
+          <button class="remove-btn" onclick="removeItem(${index})">X</button>
+        </div>
+      </div>
+    `;
+      });
+      cartTotal.textContent = `Ընդհանուր՝ ${total * exchangeRate}֏`;
+      document.getElementById('bulkBuyBtn').style.display = cart.length > 0 ? 'block' : 'none';
+      updateBadge();
+    }
+
+    function updateBadge() {
+      const count = cart.reduce((acc, item) => acc + item.qty, 0);
+      const badge = document.getElementById('cartBadge');
+      if (count > 0) {
+        badge.innerText = `(${count})`;
+        badge.style.color = 'red';
+        badge.style.fontWeight = 'bold';
+      } else {
+        badge.innerText = '';
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.innerText = message;
+      toast.className = "toast show";
+      setTimeout(function () { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+
+    // Products
+    const mcProducts = [
+      {
+        name: "Apple iPhone 17 Pro",
+        price: 1500,
+        category: "Phones",
+        img: "https://www.mobilecentre.am/img/prodpic/0d13f4ff5cb782c9c5e8New_Project_-_2025-09-19T105223.627.png",
+        description: `
+      <strong>Display:</strong> 6.3-inch Super Retina XDR OLED<br>
+      <strong>Processor:</strong> A19 Bionic chip (3nm)<br>
+      <strong>Camera:</strong> 48MP Main, 48MP Ultra Wide, 48MP Telephoto (5x Optical Zoom)<br>
+      <strong>Battery:</strong> Up to 29 hours video playback<br>
+      <strong>Material:</strong> Grade 5 Titanium<br>
+      <strong>Radios:</strong> 5G, Wi-Fi 7, Bluetooth 5.4, NFC, Ultra Wideband 2`
+      },
+      {
+        name: "Samsung Galaxy S25 Ultra",
+        price: 1000,
+        category: "Phones",
+        img: "https://www.mobilecentre.am/img/prodpic/ed6f720b90d82108d29cNew_Project__1_.png",
+        description: `
+      <strong>Display:</strong> 6.8-inch Dynamic AMOLED 2X, 120Hz<br>
+      <strong>Processor:</strong> Snapdragon 8 Gen 5 for Galaxy<br>
+      <strong>Camera:</strong> 200MP Main, 50MP Periscope, 50MP Ultra Wide<br>
+      <strong>Battery:</strong> 5000mAh, 45W charging<br>
+      <strong>S Pen:</strong> Built-in S Pen with 2.8ms latency<br>
+      <strong>Size:</strong> 162.3 x 79.0 x 8.6 mm`
+      },
+      {
+        name: "Samsung Galaxy S25+",
+        price: 900,
+        category: "Phones",
+        img: "https://www.mobilecentre.am/img/prodpic/6e069e97176168f2d850New_Project__9_.png",
+        description: `
+      <strong>Display:</strong> 6.7-inch Dynamic AMOLED 2X, QHD+<br>
+      <strong>Processor:</strong> Exynos 2500 / Snapdragon 8 Gen 5<br>
+      <strong>Camera:</strong> 50MP Main, 12MP Ultra Wide, 10MP Telephoto<br>
+      <strong>Battery:</strong> 4900mAh, 45W charging<br>
+      <strong>Radios:</strong> 5G, Wi-Fi 6E/7, Bluetooth 5.3`
+      },
+      {
+        name: "Samsung Galaxy Z Fold 7",
+        price: 1700,
+        category: "Phones",
+        img: "https://www.mobilecentre.am/img/prodpic/4b89c1e643a84220b346New_Project_-_2025-07-10T102415.751.png",
+        description: `
+      <strong>Main Screen:</strong> 7.6-inch QXGA+ Dynamic AMOLED 2X<br>
+      <strong>Cover Screen:</strong> 6.2-inch HD+ Dynamic AMOLED 2X<br>
+      <strong>Hinge:</strong> Armor Aluminum, IPX8 water resistance<br>
+      <strong>Multitasking:</strong> Run up to 3 apps simultaneously<br>
+      <strong>Camera:</strong> Under-display camera (4MP), 50MP Rear Triple Cam`
+      },
+      {
+        name: "Sony PlayStation 5 Slim",
+        price: 700,
+        category: "Console",
+        img: "https://www.mobilecentre.am/img/prodpic/e95ab7ec01b41bb95ee1%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82__15_.png",
+        description: `
+      <strong>Storage:</strong> 1TB Custom SSD<br>
+      <strong>Graphics:</strong> AMD Radeon RDNA 2-based engine, Ray Tracing<br>
+      <strong>Resolution:</strong> Up to 4K 120Hz, 8K Output support<br>
+      <strong>Dimensions:</strong> 358 x 96 x 216 mm (approx. 30% smaller)<br>
+      <strong>Controller:</strong> DualSense Wireless Controller included`
+      },
+      {
+        name: "Apple Airpods 4 (MXP63)",
+        price: 150,
+        category: "Audio",
+        img: "https://www.mobilecentre.am/img/prodpic/518bc216ce0742a8df2aNew_Project__23_.png",
+        description: `
+      <strong>Audio:</strong> Personalized Spatial Audio with dynamic head tracking<br>
+      <strong>Chip:</strong> H2 headphone chip<br>
+      <strong>Battery:</strong> Up to 6 hours listening time, 30 hours with case<br>
+      <strong>Connectivity:</strong> Bluetooth 5.3<br>
+      <strong>Features:</strong> Adaptive EQ, Sweat and water resistant (IPX4)`
+      },
+      {
+        name: "Google Pixel 10 Pro XL",
+        price: 1200,
+        category: "Phones",
+        img: "https://www.att.com/scmsassets/global/devices/phones/google/google-pixel-10-pro-xl/defaultimage/obsidian-hero-zoom.png",
+        description: `
+      <strong>Display:</strong> 6.9-inch Super Actua Display, LTPO OLED<br>
+      <strong>Processor:</strong> Google Tensor G5 (3nm custom silicon)<br>
+      <strong>Camera:</strong> 50MP Triple Camera System, AI Magic Editor<br>
+      <strong>Battery:</strong> 5500mAh, 45W charging<br>
+      <strong>AI:</strong> Gemini Nano integrated`
+      },
+      {
+        name: "Xiaomi 15T Pro",
+        price: 800,
+        category: "Phones",
+        img: "https://vega.am/image/cache/catalog/1HRACH/2020/2021/2025/Noyember/Smartfon/%20XIAOMI%2015T%20Pro%2012GB%20512GB%20(Black)%20(2506BPN68G)%20(3)-2000x1500.jpg",
+        description: `
+      <strong>Display:</strong> 144Hz CrystalRes AMOLED<br>
+      <strong>Processor:</strong> MediaTek Dimensity 9400<br>
+      <strong>Camera:</strong> Leica 200MP Professional System<br>
+      <strong>Charging:</strong> 120W HyperCharge (0-100% in 19 mins)<br>
+      <strong>Build:</strong> IP68 Dust/Water Resistant`
+      },
+      {
+        name: "Dyson Airwrap Multi-styler",
+        price: 600,
+        category: "Beauty",
+        img: "https://mgviplounge.com/cdn/shop/files/AIRWRAP-BLUE-BLUSH_PDP_HERO.png?v=1720527551",
+        description: `
+      <strong>Technology:</strong> Coanda airflow no heat damage<br>
+      <strong>Attachments:</strong> 6 styling attachments included<br>
+      <strong>Motor:</strong> Dyson V9 digital motor<br>
+      <strong>Control:</strong> Intelligent heat control (measures 40x/sec)<br>
+      <strong>Usage:</strong> Curl, shape, smooth, and hide flyaways`
+      },
+      {
+        name: "JBL PartyBox 310",
+        price: 550,
+        category: "Audio",
+        img: "https://www.thesoundfactor.com/cdn/shop/products/1-500x500.jpg?v=1626264092",
+        description: `
+      <strong>Sound:</strong> 240W JBL Pro Sound<br>
+      <strong>Battery:</strong> 18 hours playtime<br>
+      <strong>Light Show:</strong> Dynamic light show synced to beat<br>
+      <strong>Inputs:</strong> Mic and Guitar inputs, USB, Bluetooth<br>
+      <strong>Portability:</strong> Telescopic handle and built-in wheels`
+      }
+    ];
+
+    function renderProducts(categoryFilter = 'All') {
+      const container = document.getElementById('mcProductsContainer');
+      container.innerHTML = '';
+
+      // Add filter indicator if a specific category is selected
+      if (categoryFilter !== 'All') {
+        const resetBtn = document.createElement('div');
+        resetBtn.style.width = '100%';
+        resetBtn.style.padding = '10px 20px';
+        resetBtn.style.textAlign = 'left';
+        resetBtn.innerHTML = `
+          <span style="font-weight:bold; color:#777;">Category: ${categoryFilter}</span>
+          <button onclick="renderProducts('All')" style="background:#dc3545; padding:5px 10px; margin-left:10px; font-size:12px;">Reset Filter</button>
+          <hr style="border:0; border-top:1px solid #eee; margin-top:10px;">
+        `;
+        container.appendChild(resetBtn);
+      }
+
+      mcProducts.forEach((item, index) => {
+        if (categoryFilter !== 'All' && item.category !== categoryFilter) return;
+
+        container.innerHTML += `
+          <div class="product">
+            <img src="${item.img}" alt="${item.name}" onclick="openModal(${index})">
+            <h3 onclick="openModal(${index})" style="cursor:pointer;">${item.name}</h3>
+            <p>${item.price * exchangeRate}֏</p>
+            <button onclick="addToCart('${item.name}', ${item.price}, '${item.img}')">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+
+    function selectCategory(category) {
+      renderProducts(category);
+      switchTab('homePage', document.querySelector('.nav-item')); // Switch back to Home
+    }
+
+    // Modal
+    function openModal(index, fromCart = false) {
+      const product = mcProducts[index];
+      document.getElementById('modalImg').src = product.img;
+      document.getElementById('modalTitle').innerText = product.name;
+      document.getElementById('modalPrice').innerText = `${product.price * exchangeRate}֏`;
+      document.getElementById('modalDesc').innerHTML = product.description;
+      const btn = document.getElementById('modalAddToCartBtn');
+
+      if (fromCart) {
+        btn.innerText = "Buy";
+        btn.onclick = function () { startPurchase(product); };
+      } else {
+        btn.innerText = "Add to Cart";
+        btn.onclick = function () { addToCart(product.name, product.price, product.img); closeModal(); }
+      }
+
+      document.getElementById('productModal').style.display = "block";
+    }
+
+    let selectedProductForPurchase = null;
+
+    function startPurchase(product) {
+      selectedProductForPurchase = product;
+      document.getElementById('purchaseProductInfo').innerText = `Buying: ${product.name} (${product.price * exchangeRate}֏)`;
+      document.getElementById('productModal').style.display = 'none';
+      document.getElementById('purchaseOverlay').style.display = 'flex';
+    }
+
+    function closePurchase() {
+      document.getElementById('purchaseOverlay').style.display = 'none';
+      // If we were in a modal, show it again, otherwise just close.
+      if (document.getElementById('productModal').style.display === 'none' && !document.getElementById('cartPage').classList.contains('active')) {
+        document.getElementById('productModal').style.display = 'block';
+      }
+    }
+
+    function startBulkPurchase() {
+      if (cart.length === 0) return;
+
+      const names = cart.map(item => `${item.name} (x${item.qty})`).join(", ");
+      const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+
+      const bulkProduct = {
+        name: `Cart Items: ${names}`,
+        price: total,
+        priceFormatted: `${total * exchangeRate}֏`
+      };
+
+      selectedProductForPurchase = bulkProduct;
+      document.getElementById('purchaseProductInfo').innerText = `Buying All: ${names} (${total * exchangeRate}֏)`;
+      document.getElementById('purchaseOverlay').style.display = 'flex';
+    }
+
+    function confirmPurchase() {
+      const email = document.getElementById('purchaseEmail').value;
+      if (!email) { alert("Please enter your email"); return; }
+
+      const priceFormatted = `${selectedProductForPurchase.price * exchangeRate}֏`;
+
+      fetch(`${API_URL}/purchase`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          productName: selectedProductForPurchase.name,
+          priceFormatted: priceFormatted
+        })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            showToast("Purchase successful! Check your email.");
+            document.getElementById('purchaseOverlay').style.display = 'none';
+          } else {
+            alert("Error: " + data.message);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Failed to complete purchase. Make sure the server is running!");
+        });
+    }
+
+    function closeModal() { document.getElementById('productModal').style.display = "none"; }
+    window.onclick = function (event) { if (event.target == document.getElementById('productModal')) closeModal(); }
+
+    // Login Overlay
+    function openLogin() {
+      document.getElementById('loginOverlay').style.display = 'flex';
+    }
+    function closeLogin() {
+      document.getElementById('loginOverlay').style.display = 'none';
+    }
+
+    // Signup Overlay
+    function openSignup() {
+      document.getElementById('signupOverlay').style.display = 'flex';
+    }
+    function closeSignup() {
+      document.getElementById('signupOverlay').style.display = 'none';
+    }
+
+    // Verification Logic (Connected to Backend)
+    function sendVerificationCode() {
+      const email = document.getElementById('signupEmail').value;
+      const name = document.getElementById('signupName').value;
+
+      if (!email) { alert("Please enter your email"); return; }
+
+      fetch(`${API_URL}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert("Verification code has been sent to your email!");
+
+            document.getElementById('signupOverlay').style.display = 'none';
+            document.getElementById('verifyOverlay').style.display = 'flex';
+          } else {
+            alert("Error: " + data.message);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Failed to connect to server. Make sure 'node server.js' is running!");
+        });
+    }
+
+    function closeVerify() {
+      document.getElementById('verifyOverlay').style.display = 'none';
+      document.getElementById('signupOverlay').style.display = 'flex';
+    }
+
+    function verifyCode() {
+      const email = document.getElementById('signupEmail').value;
+      const code = document.getElementById('verificationCodeInput').value;
+
+      fetch(`${API_URL}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert("Verification Successful! You are now registered.");
+            document.getElementById('verifyOverlay').style.display = 'none';
+            document.getElementById('profilePage').innerHTML = `<h2>👤 Profile</h2><p>Welcome, ${document.getElementById('signupName').value}!</p><p>Email: ${email}</p><button style="background:red;" onclick="location.reload()">Logout</button>`;
+          } else {
+            alert("Invalid code: " + data.message);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Error verifying code.");
+        });
+    }
+
+    // Tab Switching
+    function switchTab(tabId, navElement) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      // Show target page
+      document.getElementById(tabId).classList.add('active');
+
+      // Update nav styling
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      navElement.classList.add('active');
+
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+
+    // Initializations after all definitions
+    renderCart();
+    renderProducts();
+  </script>
+
+</body>
+
+</html>
