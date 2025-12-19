@@ -1,2 +1,7 @@
 .vercel
 .env*.local
+.env
+node_modules/
+client
+diagnose_email.js
+test_email.js

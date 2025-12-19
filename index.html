@@ -352,6 +352,14 @@
         <span class="icon">🎧</span>
         <span>Audio</span>
       </div>
+      <div class="category-card" onclick="selectCategory('Laptops')">
+        <span class="icon">💻</span>
+        <span>Laptops</span>
+      </div>
+      <div class="category-card" onclick="selectCategory('Tablets')">
+        <span class="icon">📱</span>
+        <span>Tablets</span>
+      </div>
       <div class="category-card" onclick="selectCategory('Beauty')">
         <span class="icon">💄</span>
         <span>Beauty</span>
@@ -642,6 +650,55 @@
       <strong>Light Show:</strong> Dynamic light show synced to beat<br>
       <strong>Inputs:</strong> Mic and Guitar inputs, USB, Bluetooth<br>
       <strong>Portability:</strong> Telescopic handle and built-in wheels`
+      },
+      {
+        name: "MacBook Pro M4",
+        price: 2500,
+        category: "Laptops",
+        img: "images/macbook_pro_m4.png",
+        description: `
+      <strong>Display:</strong> 14-inch or 16-inch Liquid Retina XDR<br>
+      <strong>Processor:</strong> Apple M4, M4 Pro, or M4 Max chip<br>
+      <strong>Memory:</strong> Up to 128GB unified memory<br>
+      <strong>Storage:</strong> Up to 8TB SSD<br>
+      <strong>Battery:</strong> Up to 24 hours battery life<br>
+      <strong>Camera:</strong> 12MP Center Stage camera`
+      },
+      {
+        name: "Sony WH-1000XM5",
+        price: 350,
+        category: "Audio",
+        img: "images/sony_wh_1000xm5.png",
+        description: `
+      <strong>Noise Canceling:</strong> Industry-leading noise canceling with two processors<br>
+      <strong>Audio:</strong> High-Resolution Audio wireless<br>
+      <strong>Call Quality:</strong> Industry-leading call quality with four microphones<br>
+      <strong>Battery:</strong> Up to 30-hour battery life<br>
+      <strong>Comfort:</strong> Lightweight design with soft fit leather`
+      },
+      {
+        name: "iPad Pro M4",
+        price: 1100,
+        category: "Tablets",
+        img: "images/ipad_pro_m4.png",
+        description: `
+      <strong>Display:</strong> Ultra Retina XDR with Tandem OLED technology<br>
+      <strong>Processor:</strong> Apple M4 chip<br>
+      <strong>Design:</strong> Thinnest Apple product ever<br>
+      <strong>Connectivity:</strong> 5G and Wi-Fi 6E<br>
+      <strong>Accessory:</strong> Works with Apple Pencil Pro and Magic Keyboard`
+      },
+      {
+        name: "Nintendo Switch OLED",
+        price: 350,
+        category: "Console",
+        img: "images/nintendo_switch_oled.png",
+        description: `
+      <strong>Display:</strong> 7-inch OLED screen with vibrant colors<br>
+      <strong>Modes:</strong> TV, Tabletop, and Handheld modes<br>
+      <strong>Storage:</strong> 64 GB internal storage<br>
+      <strong>Audio:</strong> Enhanced audio in handheld and tabletop modes<br>
+      <strong>Stand:</strong> Wide, adjustable stand`
       }
     ];
 
@@ -727,9 +784,10 @@
       const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
 
       const bulkProduct = {
-        name: `Cart Items: ${names}`,
+        name: `Cart Items (${cart.length})`,
         price: total,
-        priceFormatted: `${total * exchangeRate}֏`
+        priceFormatted: `${total * exchangeRate}֏`,
+        items: [...cart] // Pass the full cart
       };
 
       selectedProductForPurchase = bulkProduct;
@@ -742,6 +800,7 @@
       if (!email) { alert("Please enter your email"); return; }
 
       const priceFormatted = `${selectedProductForPurchase.price * exchangeRate}֏`;
+      const cartData = selectedProductForPurchase.items || [{ name: selectedProductForPurchase.name, qty: 1, price: selectedProductForPurchase.price }];
 
       fetch(`${API_URL}/purchase`, {
         method: 'POST',
@@ -749,7 +808,8 @@
         body: JSON.stringify({
           email: email,
           productName: selectedProductForPurchase.name,
-          priceFormatted: priceFormatted
+          priceFormatted: priceFormatted,
+          cart: cartData
         })
       })
         .then(response => response.json())
@@ -757,6 +817,10 @@
           if (data.success) {
             showToast("Purchase successful! Check your email.");
             document.getElementById('purchaseOverlay').style.display = 'none';
+            // cart = []; // Don't remove items from cart after buying
+            // saveCart();
+            // renderCart();
+            selectedProductForPurchase = null;
           } else {
             alert("Error: " + data.message);
           }

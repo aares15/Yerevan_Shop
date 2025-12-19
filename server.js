@@ -33,18 +33,42 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Nodemailer Helper - Using Gmail
-// IMPORTANT: You must replace these with your actual credentials
+// Nodemailer Helper - Using Google OAuth 2.0
+const oauth2Client = new (require('googleapis').google.auth.OAuth2)(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    "https://developers.google.com/oauthplayground"
+);
+
+oauth2Client.setCredentials({
+    refresh_token: process.env.GOOGLE_REFRESH_TOKEN
+});
+
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
+        type: 'OAuth2',
         user: process.env.EMAIL,
-        pass: process.env.PASSWORD
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
     }
 });
-console.log('Nodemailer configuration loaded:');
-console.log(`- EMAIL: ${process.env.EMAIL ? 'Found' : 'MISSING'}`);
-console.log(`- PASSWORD: ${process.env.PASSWORD ? 'Found' : 'MISSING'}`);
+
+console.log('Nodemailer configuration loaded (OAuth 2.0):');
+console.log(`- EMAIL: ${process.env.EMAIL}`);
+console.log(`- CLIENT_ID: ${process.env.GOOGLE_CLIENT_ID ? 'Found' : 'MISSING'}`);
+console.log(`- CLIENT_SECRET: ${process.env.GOOGLE_CLIENT_SECRET ? 'Found' : 'MISSING'}`);
+console.log(`- REFRESH_TOKEN: ${process.env.GOOGLE_REFRESH_TOKEN ? 'Found' : 'MISSING'}`);
+
+// Verify connection configuration
+transporter.verify(function (error, success) {
+    if (error) {
+        console.error("Transporter Verification Error:", error.message);
+    } else {
+        console.log("Transporter is ready to take messages");
+    }
+});
 
 app.post('/register', async (req, res) => {
     const { email, name } = req.body;
@@ -86,14 +110,11 @@ app.post('/register', async (req, res) => {
 
     } catch (error) {
         console.error("Error sending email:", error.message);
-        console.log("\n!!! EMAIL FALLBACK !!!");
-        console.log(`To: ${email}`);
-        console.log(`Verification Code: ${code}`);
-        console.log("!!! FALLBACK END !!!\n");
+        console.error(error); // More detailed error log
 
-        res.json({
-            success: true,
-            message: 'Code generated! Check server console for code (SMTP not configured).'
+        res.status(500).json({
+            success: false,
+            message: 'Error sending verification email: ' + error.message
         });
     }
 });
@@ -130,23 +151,61 @@ app.post('/verify', async (req, res) => {
 });
 
 app.post('/purchase', async (req, res) => {
-    const { email, productName, priceFormatted } = req.body;
+    console.log('\n--- NEW PURCHASE REQUEST ---');
+    console.log('Body:', JSON.stringify(req.body, null, 2));
+
+    const { email, productName, priceFormatted, cart } = req.body;
     if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
 
     try {
         const fromEmail = process.env.EMAIL || 'chilingaryansamvel8@gmail.com';
+
+        let itemsHtml = '';
+        if (cart && cart.length > 0) {
+            itemsHtml = `
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa;">
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Product</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">Qty</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: right;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${cart.map(item => `
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #dee2e6;">${item.name}</td>
+                                <td style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">${item.qty}</td>
+                                <td style="padding: 10px; border: 1px solid #dee2e6; text-align: right;">${item.price * item.qty * 390}֏</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight: bold;">
+                            <td colspan="2" style="padding: 10px; border: 1px solid #dee2e6; text-align: right;">Total</td>
+                            <td style="padding: 10px; border: 1px solid #dee2e6; text-align: right;">${priceFormatted}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+        } else {
+            itemsHtml = `<p>You have successfully bought: <b>${productName}</b></p><p>Total Price: <b>${priceFormatted}</b></p>`;
+        }
+
         await transporter.sendMail({
             from: `"Erevan Shop" <${fromEmail}>`,
             to: email,
             subject: "Purchase Confirmation - Erevan Shop",
-            text: `Thank you for your purchase!\n\nYou have successfully bought: ${productName} for ${priceFormatted}.\n\nWe will contact you soon for delivery details.`,
+            text: `Thank you for your purchase!\n\n${productName ? `Item: ${productName}\n` : ''}Total: ${priceFormatted}.\n\nWe will contact you soon for delivery details.`,
             html: `
-                <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-                    <h2 style="color: #28a745;">Thank you for your purchase!</h2>
-                    <p>You have successfully bought: <b>${productName}</b></p>
-                    <p>Price: <b>${priceFormatted}</b></p>
-                    <hr>
-                    <p style="font-size: 12px; color: #777;">This is a confirmation that your order has been received. We will contact you soon for delivery details.</p>
+                <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px; max-width: 600px; margin: auto;">
+                    <h2 style="color: #28a745; text-align: center;">Thank you for your purchase!</h2>
+                    <p>Hello,</p>
+                    <p>We've received your order and are processing it now. Here are your purchase details:</p>
+                    ${itemsHtml}
+                    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                    <p style="font-size: 14px; color: #555;">We will contact you soon at this email address for delivery details.</p>
+                    <p style="font-size: 12px; color: #777; text-align: center;">Thank you for choosing Erevan Shop!</p>
                 </div>
             `,
         });
@@ -154,13 +213,12 @@ app.post('/purchase', async (req, res) => {
         res.json({ success: true, message: 'Confirmation sent to your email!' });
     } catch (error) {
         console.error("Error sending email:", error.message);
-        console.log("\n!!! PURCHASE FALLBACK !!!");
-        console.log(`To: ${email}`);
-        console.log(`Product: ${productName}`);
-        console.log(`Price: ${priceFormatted}`);
-        console.log("!!! FALLBACK END !!!\n");
+        console.error(error); // More detailed error log
 
-        res.json({ success: true, message: 'Purchase successful! Check server console for details (SMTP not configured).' });
+        res.status(500).json({
+            success: false,
+            message: 'Error sending purchase confirmation: ' + error.message
+        });
     }
 });
 
