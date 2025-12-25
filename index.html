@@ -6,198 +6,471 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mini Shop with Side Cart</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background: #f8f8f8;
-      padding-bottom: 70px;
-      /* Space for bottom nav */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --primary: #000000;
+      --primary-dark: #333333;
+      --secondary: #666666;
+      --accent: #f8f9fa;
+      --bg: #fafafa;
+      /* Slightly warmer/softer white */
+      --card-bg: #ffffff;
+      --text: #1a1a1a;
+      /* Softer black */
+      --text-light: #666666;
+      --success: #000000;
+      --danger: #cf0000;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 24px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+      --radius: 12px;
+      /* Slightly rounded tech look */
+      --nav-height: 70px;
     }
 
+    * {
+      box-sizing: border-box;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+
+    /* Header with Glassmorphism */
     header {
-      background: #333;
-      color: #fff;
-      padding: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      padding: 15px 20px;
       text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow-sm);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lang-switcher {
+      display: flex;
+      gap: 10px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: 1px solid transparent;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-light);
+      border-radius: 8px;
+      font-size: 13px;
+      transition: all 0.2s;
+      box-shadow: none;
+      width: auto;
+    }
+
+    .lang-btn:hover,
+    .lang-btn.active {
+      background: var(--primary);
+      color: white;
     }
 
     h1 {
       margin: 0;
+      font-weight: 700;
+      font-size: 24px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
     }
 
+    h2 {
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 5px 15px;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Product Grid */
     .products {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      /* Slightly wider cards */
+      gap: 30px;
+      /* Increased gap */
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
+    /* Modern Product Card */
     .product {
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      margin: 10px;
-      padding: 10px;
-      width: 200px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      /* Subtle border */
+      border-radius: var(--radius);
+      padding: 20px;
       text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
     }
 
     .product img {
       width: 100%;
-      height: 150px;
-      object-fit: cover;
+      height: 180px;
+      /* Larger image area */
+      object-fit: contain;
       cursor: pointer;
+      margin-bottom: 15px;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+      /* Subtle shadow on isolated products */
     }
 
+    .product:hover img {
+      transform: scale(1.05);
+    }
+
+    .product h3 {
+      font-size: 15px;
+      margin: 10px 0 5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .product p {
+      font-size: 16px;
+      color: var(--text);
+      font-weight: 500;
+      margin: 5px 0 15px;
+      opacity: 0.8;
+    }
+
+    /* Modern Button */
     button {
-      background: #28a745;
+      background: var(--primary);
       color: white;
       border: none;
-      padding: 10px;
+      padding: 12px 20px;
       cursor: pointer;
-      margin-top: 5px;
-      border-radius: 5px;
+      border-radius: 8px;
+      /* Slightly clearer radius */
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 14px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: #e9ecef;
+      color: var(--text);
+      box-shadow: none;
     }
 
     /* Bottom Nav Styles */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      width: 100%;
-      background: #fff;
-      border-top: 1px solid #ddd;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
       display: flex;
       justify-content: space-around;
-      padding: 10px 0;
+      padding: 12px 20px;
       z-index: 1001;
+      border: 1px solid rgba(255, 255, 255, 0.5);
     }
 
     .nav-item {
+      flex: 1;
+      /* Make items take up full length equally */
       text-align: center;
       cursor: pointer;
-      color: #555;
-      font-size: 12px;
+      color: var(--text-light);
+      font-size: 11px;
+      transition: color 0.3s;
+      position: relative;
     }
 
     .nav-item.active {
-      color: #28a745;
-      font-weight: bold;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 50%;
     }
 
     .nav-icon {
-      font-size: 20px;
+      font-size: 22px;
       display: block;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
+      transition: transform 0.2s;
+    }
+
+    /* Category Pills (Home Page) */
+    .category-scroll-container {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding: 15px 20px;
+      scrollbar-width: none;
+      /* Firefox */
+      margin-bottom: 20px;
+    }
+
+    .category-scroll-container::-webkit-scrollbar {
+      display: none;
+      /* Chrome/Safari */
+    }
+
+    .category-pill {
+      background: white;
+      border: 1px solid #eee;
+      padding: 8px 16px;
+      border-radius: 20px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .category-pill:hover,
+    .category-pill.active {
+      background: black;
+      color: white;
+      border-color: black;
+    }
+
+    .nav-item.active .nav-icon {
+      transform: translateY(-2px);
     }
 
     /* Page Visibility */
     .page {
       display: none;
-      padding: 20px;
+      padding: 10px 20px;
+      animation: fadeIn 0.4s ease;
     }
 
     .page.active {
       display: block;
     }
 
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     /* Toast Notification */
     .toast {
       visibility: hidden;
-      min-width: 250px;
-      background-color: #333;
+      min-width: 300px;
+      background: rgba(43, 45, 66, 0.95);
       color: #fff;
       text-align: center;
-      border-radius: 5px;
+      border-radius: 12px;
       padding: 16px;
       position: fixed;
-      z-index: 1002;
+      z-index: 2000;
       left: 50%;
-      bottom: 80px;
-      transform: translateX(-50%);
-      font-size: 17px;
+      top: 90px;
+      /* Moved to top */
+      bottom: auto;
+      transform: translateX(-50%) translateY(-20px);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
       opacity: 0;
-      transition: opacity 0.5s, bottom 0.5s;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .toast.show {
       visibility: visible;
       opacity: 1;
-      bottom: 90px;
+      transform: translateX(-50%) translateY(0);
     }
 
-    /* Cart Page Styles (Replacing side panel) */
+    /* Animation Styles */
+    .flying-img {
+      position: fixed;
+      z-index: 9999;
+      border-radius: 50%;
+      pointer-events: none;
+      object-fit: cover;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes cartBounce {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.4);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .cart-bounce {
+      animation: cartBounce 0.4s ease-in-out;
+      color: var(--primary) !important;
+    }
+
+    /* Cart Page Styles */
     #cartPage {
-      background: #fff;
-      min-height: 100vh;
+      background: var(--bg);
+      min-height: auto;
+      padding-bottom: 20px;
     }
 
     .cart-summary {
-      background: #f0f0f0;
-      padding: 15px;
-      border-radius: 10px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
       margin-top: 20px;
       text-align: right;
+      box-shadow: var(--shadow-sm);
     }
 
     .cart-item {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 10px;
+      border: none;
+      box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
       gap: 15px;
     }
 
     .cart-item img {
-      width: 60px;
-      height: 60px;
+      width: 70px;
+      height: 70px;
       object-fit: contain;
-      border-radius: 8px;
+      border-radius: 10px;
+      background: #f8f9fa;
+      padding: 5px;
     }
 
-    .cart-item span {
-      flex: 1;
+    .cart-item h4 {
+      margin: 0 0 5px 0;
+      font-size: 15px;
     }
 
     .qty-btn {
-      background: #eee;
-      color: #333;
-      padding: 5px 10px;
-      border: 1px solid #ddd;
+      background: #f1f3f5;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: none;
     }
 
     .cart-buy-btn {
-      background: #28a745;
-      color: white;
-      padding: 5px 10px;
-      border: none;
-      border-radius: 4px;
+      width: auto;
+      padding: 8px 16px;
       font-size: 12px;
-      cursor: pointer;
-    }
-
-    .cart-buy-btn:hover {
-      background: #218838;
+      background: var(--success);
     }
 
     .bulk-buy-btn {
       width: 100%;
-      background: #ffc107;
-      color: #000;
-      padding: 12px;
+      background: linear-gradient(135deg, #ffb703, #fb8500);
+      color: white;
+      padding: 16px;
       border: none;
-      border-radius: 8px;
-      font-weight: bold;
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: 16px;
       margin-bottom: 20px;
       cursor: pointer;
       display: none;
-      /* Hidden if cart is empty */
+      box-shadow: 0 8px 16px rgba(251, 133, 0, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-
-    .bulk-buy-btn:hover {
-      background: #e0a800;
-    }
-
 
     /* Modal */
     .modal {
@@ -209,44 +482,249 @@
       width: 100%;
       height: 100%;
       overflow: auto;
-      background-color: rgba(0, 0, 0, 0.5);
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
     }
 
     .modal-content {
-      background-color: #fefefe;
-      margin: 10% auto;
-      padding: 20px;
-      border: 1px solid #888;
-      width: 80%;
-      max-width: 600px;
-      border-radius: 10px;
+      background-color: var(--card-bg);
+      margin: 5% auto;
+      padding: 30px;
+      border: none;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 20px;
       text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: modalSlideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
 
     .close-btn {
-      color: #aaa;
+      color: var(--text-light);
       float: right;
       font-size: 28px;
-      font-weight: bold;
+      font-weight: 400;
       cursor: pointer;
+      line-height: 0.8;
+      transition: color 0.2s;
     }
 
     .close-btn:hover {
-      color: black;
+      color: var(--danger);
     }
 
     .modal-img {
       width: 100%;
-      max-height: 400px;
+      max-height: 350px;
       object-fit: contain;
-      margin-bottom: 20px;
-      border-radius: 5px;
+      border-radius: 10px;
+      margin: 20px 0 10px 0;
+      /* Reduced bottom margin to fit thumbs */
     }
 
-    #modalDesc {
-      text-align: left;
-      margin-top: 20px;
-      line-height: 1.6;
+    .thumbnail-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 10px 5px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+      /* Firefox */
+      justify-content: center;
+    }
+
+    .thumbnail-row::-webkit-scrollbar {
+      display: none;
+      /* Chrome */
+    }
+
+    .thumbnail {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+      opacity: 0.6;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .thumbnail:hover {
+      opacity: 1;
+    }
+
+    .thumbnail.active {
+      border-color: var(--primary);
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    /* Orders Page Styles */
+    .order-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-id {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    .order-status {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .status-Active {
+      background: #e6fcf5;
+      color: #0ca678;
+    }
+
+    .status-Cancelled {
+      background: #fff5f5;
+      color: #fa5252;
+    }
+
+    .order-items {
+      margin-bottom: 15px;
+    }
+
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      /* Align image and text */
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 12px;
+      /* More space between items */
+      padding-bottom: 8px;
+      border-bottom: 1px solid dashed #eee;
+    }
+
+    .order-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .order-item-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #f0f0f0;
+    }
+
+    .order-item-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .order-item-name {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .order-item-qty {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .cancel-order-btn {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .cancel-order-btn:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .email-prompt-container {
+      text-align: center;
+      margin-top: 50px;
+      padding: 20px;
+    }
+
+    .carousel-container {
+      position: relative;
+      width: 100%;
+      margin: 0 auto 20px auto;
+    }
+
+    .prev-btn,
+    .next-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      padding: 0;
+      margin: 0;
+    }
+
+    .prev-btn {
+      left: 10px;
+    }
+
+    .next-btn {
+      right: 10px;
+    }
+
+    #modalTitle {
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    #modalPrice {
+      font-size: 24px;
+      color: var(--primary);
+      margin: 10px 0 20px;
     }
 
     /* Full Screen Overlay */
@@ -257,35 +735,56 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: white;
-      z-index: 2000;
-      padding: 20px;
+      background: var(--bg);
+      z-index: 2100;
+      padding: 30px;
       box-sizing: border-box;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+      }
+
+      to {
+        transform: translateX(0);
+      }
     }
 
     .full-screen-overlay input {
       width: 100%;
-      padding: 15px;
-      margin: 10px 0;
-      border: 1px solid #ddd;
-      border-radius: 5px;
+      max-width: 400px;
+      padding: 16px;
+      margin: 15px 0;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
       font-size: 16px;
-      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+
+    .full-screen-overlay input:focus {
+      border-color: var(--primary);
     }
 
     .back-btn {
       position: absolute;
-      top: 20px;
-      left: 20px;
+      top: 30px;
+      left: 30px;
       font-size: 24px;
       cursor: pointer;
-      background: none;
+      background: white;
       border: none;
-      color: #333;
-      padding: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Categories UI Improvements */
@@ -293,111 +792,251 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 15px;
-      padding: 20px 0;
+      padding: 10px 0;
     }
 
     .category-card {
-      background: white;
-      border: 1px solid #eee;
-      border-radius: 12px;
-      padding: 20px;
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      border-radius: 16px;
+      padding: 25px 15px;
       text-align: center;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
     .category-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
     }
 
     .category-card .icon {
       font-size: 40px;
-      margin-bottom: 10px;
+      margin-bottom: 15px;
       display: block;
+      filter: grayscale(0.2);
+      transition: filter 0.3s;
+    }
+
+    .category-card:hover .icon {
+      filter: grayscale(0);
     }
 
     .category-card span {
-      font-weight: bold;
-      color: #333;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    /* Admin Panel */
+    #adminPanel {
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 30px;
+      text-align: center;
+      margin: 40px auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      max-width: 600px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    #adminPanel h3 {
+      font-size: 20px;
+      color: var(--primary-dark);
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    #adminLogin input {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #e9ecef;
+      margin-right: 10px;
+      width: 200px;
+      transition: border-color 0.2s;
+    }
+
+    #adminLogin input:focus {
+      border-color: var(--primary);
+    }
+
+    button.btn-success {
+      background: linear-gradient(135deg, var(--success), #20bf6b);
+      box-shadow: 0 4px 6px rgba(46, 196, 182, 0.3);
+    }
+
+    button.btn-danger {
+      background: linear-gradient(135deg, var(--danger), #d90429);
+      box-shadow: 0 4px 6px rgba(239, 35, 60, 0.3);
+    }
+
+
+
+    /* Access Overlay */
+    #accessOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+    }
+
+    #accessOverlay input {
+      padding: 15px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 20px;
+      width: 250px;
+      text-align: center;
+    }
+
+    #accessOverlay button {
+      width: auto;
+      padding: 12px 30px;
+      font-size: 16px;
     }
   </style>
 </head>
 
 <body>
 
+  <style>
+    /* Hero Banner */
+    .hero-container {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      background: #f0f0f0;
+    }
+
+    .hero-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    .hero-content {
+      text-align: center;
+      color: white;
+      /* Or black depending on image contrast, usually white text on banner */
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px 40px;
+      border: 1px solid white;
+    }
+
+    .hero-content h2 {
+      font-size: 3rem;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: white;
+      text-shadow: none;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      border: none;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      margin: 0;
+      font-weight: 300;
+    }
+  </style>
+
   <header>
-    <h1>Erevan Shop</h1>
+    <div style="width: 80px;"></div> <!-- Spacer -->
+    <h1 style="cursor:pointer;" onclick="location.reload()">Yerevan Shop</h1>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="changeLanguage('EN')">EN</button>
+      <button class="lang-btn" onclick="changeLanguage('RU')">RU</button>
+      <button class="lang-btn" onclick="changeLanguage('HY')">HY</button>
+    </div>
   </header>
+
+  <!-- Hero Section -->
+  <div class="hero-container" id="heroBanner">
+    <!-- Slides injected via JS -->
+  </div>
 
   <div id="toast" class="toast">Added to cart!</div>
 
   <div id="homePage" class="page active">
+    <!-- Home Categories Bar -->
+    <div class="category-scroll-container" id="homeCategoryBar">
+      <!-- Injected by JS -->
+    </div>
     <div class="products" id="mcProductsContainer"></div>
   </div>
 
   <div id="categoriesPage" class="page">
-    <h2>Categories</h2>
-    <div class="category-grid">
-      <div class="category-card" onclick="selectCategory('Phones')">
-        <span class="icon">📱</span>
-        <span>Phones</span>
-      </div>
-      <div class="category-card" onclick="selectCategory('Console')">
-        <span class="icon">🎮</span>
-        <span>Console</span>
-      </div>
-      <div class="category-card" onclick="selectCategory('Audio')">
-        <span class="icon">🎧</span>
-        <span>Audio</span>
-      </div>
-      <div class="category-card" onclick="selectCategory('Laptops')">
-        <span class="icon">💻</span>
-        <span>Laptops</span>
-      </div>
-      <div class="category-card" onclick="selectCategory('Tablets')">
-        <span class="icon">📱</span>
-        <span>Tablets</span>
-      </div>
-      <div class="category-card" onclick="selectCategory('Beauty')">
-        <span class="icon">💄</span>
-        <span>Beauty</span>
-      </div>
+    <h2 data-i18n="categories_title">Categories</h2>
+    <div class="category-grid" id="categoryGrid">
+      <!-- Categories inserted by JS -->
     </div>
   </div>
 
   <div id="cartPage" class="page">
-    <h2>🛒 Your Cart</h2>
-    <button id="bulkBuyBtn" class="bulk-buy-btn" onclick="startBulkPurchase()">Buy All Items</button>
+    <h2 data-i18n="cart_title">🛒 Your Cart</h2>
+    <button id="bulkBuyBtn" class="bulk-buy-btn" onclick="startBulkPurchase()" data-i18n="btn_buy_all">Buy All
+      Items</button>
     <div id="cartItems">Your cart is empty.</div>
     <div class="cart-summary" id="cartTotal"></div>
   </div>
 
-  <div id="profilePage" class="page">
-    <h2>👤 Profile</h2>
-    <p>Please log in to account</p>
-    <button onclick="openLogin()">Log In</button>
-    <button style="background:#007bff;" onclick="openSignup()">Sign Up</button>
+  <div id="ordersPage" class="page">
+    <h2 data-i18n="nav_orders">My Orders</h2>
+    <div id="ordersContainer">
+      <!-- Injected via JS -->
+    </div>
+  </div>
+
   </div>
 
   <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('homePage', this)">
       <span class="nav-icon">🏠</span>
-      Home
+      <span data-i18n="nav_home">Home</span>
     </div>
     <div class="nav-item" onclick="switchTab('categoriesPage', this)">
       <span class="nav-icon">📂</span>
-      Categories
+      <span data-i18n="nav_categories">Categories</span>
     </div>
     <div class="nav-item" onclick="switchTab('cartPage', this)">
       <span class="nav-icon">🛒</span>
-      Cart <span id="cartBadge"></span>
+      <span id="cartText" data-i18n="nav_cart">Cart</span> <span id="cartBadge"></span>
     </div>
-    <div class="nav-item" onclick="switchTab('profilePage', this)">
-      <span class="nav-icon">👤</span>
-      Profile
+    <div class="nav-item" onclick="switchTab('ordersPage', this)">
+      <span class="nav-icon">📦</span>
+      <span data-i18n="nav_orders">Orders</span>
     </div>
   </div>
 
@@ -405,7 +1044,14 @@
   <div id="productModal" class="modal">
     <div class="modal-content">
       <span class="close-btn" onclick="closeModal()">&times;</span>
-      <img id="modalImg" class="modal-img" src="" alt="">
+      <div class="carousel-container">
+        <button class="prev-btn" onclick="changeImage(-1)">&#10094;</button>
+        <img id="modalImg" class="modal-img" src="" alt="">
+        <button class="next-btn" onclick="changeImage(1)">&#10095;</button>
+      </div>
+
+      <!-- Thumbnail Strip -->
+      <div id="modalThumbnails" class="thumbnail-row"></div>
       <h2 id="modalTitle"></h2>
       <p id="modalDesc"></p>
       <h3 id="modalPrice"></h3>
@@ -415,31 +1061,6 @@
 
   </div>
 
-  <!-- Login Overlay -->
-  <div id="loginOverlay" class="full-screen-overlay">
-    <button class="back-btn" onclick="closeLogin()">←</button>
-    <h2>Log In</h2>
-    <input type="text" placeholder="Enter mobile number or Email">
-    <button style="width:100%; margin-top:10px;" onclick="alert('Proceeding...')">Continue</button>
-  </div>
-
-  <!-- Sign Up Overlay -->
-  <div id="signupOverlay" class="full-screen-overlay">
-    <button class="back-btn" onclick="closeSignup()">←</button>
-    <h2>Sign Up</h2>
-    <input type="email" id="signupEmail" placeholder="Enter your Email">
-    <input type="text" id="signupName" placeholder="Enter your name">
-    <input type="text" id="signupLastname" placeholder="Enter Last name">
-    <button style="width:100%; margin-top:10px;" onclick="sendVerificationCode()">Register</button>
-  </div>
-
-  <!-- Verification Overlay -->
-  <div id="verifyOverlay" class="full-screen-overlay">
-    <button class="back-btn" onclick="closeVerify()">←</button>
-    <h2>Verification</h2>
-    <p>Please enter the 4-digit code sent to your email.</p>
-    <input type="text" id="verificationCodeInput" placeholder="Enter 4-digit code">
-    <button style="width:100%; margin-top:10px;" onclick="verifyCode()">Verify</button>
   </div>
 
   <!-- Purchase Overlay -->
@@ -451,22 +1072,134 @@
     <button style="width:100%; margin-top:10px;" onclick="confirmPurchase()">Buy Now</button>
   </div>
 
+
+
   <script>
     const exchangeRate = 390; // 1$ = 390֏
-    const API_URL = 'http://localhost:4000';
+    const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:'
+      ? 'http://localhost:4000'
+      : window.location.origin;
 
     // Ստուգում localStorage-ից
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
     function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 
-    function addToCart(name, price, img) {
+    function addToCart(event, name, price, img) {
+      // 1. Process Logic IMMEDIATELY (Fail-safe)
+      processAddToCart(name, price, img);
+
+      // 2. Animate safely if possible
+      if (event) {
+        try {
+          // Determine start element safely
+          let startElem = null;
+          if (event.target.closest('.product')) {
+            startElem = event.target.closest('.product').querySelector('img');
+          } else if (document.getElementById('modalImg') && document.getElementById('productModal').style.display !== 'none') {
+            startElem = document.getElementById('modalImg');
+          }
+
+          // If valid, animate
+          if (startElem && startElem.getBoundingClientRect().width > 0) {
+            animateAddToCart(startElem);
+          } else {
+            triggerCartBounce();
+          }
+        } catch (e) {
+          console.warn("Animation failed, fallback to simple add:", e);
+          triggerCartBounce();
+        }
+      } else {
+        triggerCartBounce();
+      }
+    }
+
+    function processAddToCart(name, price, img) {
       const item = cart.find(p => p.name === name);
       if (item) { item.qty++; }
       else { cart.push({ name, price, qty: 1, img }); }
       saveCart();
       renderCart();
-      showToast("Added to cart!");
+      showToast(translations[currentLang].toast_added);
+    }
+
+    function triggerCartBounce() {
+      const cartIcon = document.querySelector('.bottom-nav .nav-item:nth-child(3) .nav-icon');
+      if (cartIcon) {
+        cartIcon.classList.remove('cart-bounce');
+        void cartIcon.offsetWidth; // trigger reflow
+        cartIcon.classList.add('cart-bounce');
+      }
+    }
+
+    function animateAddToCart(startElem) {
+      const cartIcon = document.querySelector('.bottom-nav .nav-item:nth-child(3) .nav-icon');
+      if (!startElem || !cartIcon) {
+        triggerCartBounce();
+        return;
+      }
+
+      const startRect = startElem.getBoundingClientRect();
+      const endRect = cartIcon.getBoundingClientRect();
+
+      const flyingImg = document.createElement('img');
+      flyingImg.src = startElem.src;
+      flyingImg.classList.add('flying-img');
+
+      // Initial Position
+      flyingImg.style.top = `${startRect.top}px`;
+      flyingImg.style.left = `${startRect.left}px`;
+      flyingImg.style.width = `${startRect.width}px`;
+      flyingImg.style.height = `${startRect.height}px`;
+
+      document.body.appendChild(flyingImg);
+
+      // Animation
+      try {
+        const animation = flyingImg.animate([
+          {
+            top: `${startRect.top}px`,
+            left: `${startRect.left}px`,
+            width: `${startRect.width}px`,
+            height: `${startRect.height}px`,
+            opacity: 1
+          },
+          {
+            top: `${startRect.top}px`, /* Stay for a tiny bit to be visible? No, move immediately */
+            left: `${startRect.left}px`,
+            width: `${startRect.width}px`,
+            height: `${startRect.height}px`,
+            opacity: 1,
+            offset: 0
+          },
+          {
+            top: `${endRect.top}px`,
+            left: `${endRect.left}px`,
+            width: '20px',
+            height: '20px',
+            opacity: 0.5,
+            offset: 1
+          }
+        ], {
+          duration: 600,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+        });
+
+        animation.onfinish = () => {
+          flyingImg.remove();
+          triggerCartBounce();
+        };
+
+        animation.oncancel = () => {
+          flyingImg.remove();
+          triggerCartBounce();
+        }
+      } catch (e) {
+        console.warn("Element.animate failed:", e);
+        flyingImg.remove();
+        triggerCartBounce();
+      }
     }
 
     function removeItem(index) { cart.splice(index, 1); saveCart(); renderCart(); }
@@ -478,13 +1211,17 @@
       const cartTotal = document.getElementById('cartTotal');
       cartItems.innerHTML = '';
       let total = 0;
-      if (cart.length === 0) { cartItems.innerHTML = "Դատարկ է"; cartTotal.textContent = ''; return; }
+      if (cart.length === 0) { cartItems.innerHTML = translations[currentLang].cart_empty; cartTotal.textContent = ''; return; }
       cart.forEach((item, index) => {
         const productIndex = mcProducts.findIndex(p => p.name === item.name);
         const clickAttr = productIndex !== -1 ? `onclick="openModal(${productIndex}, true)"` : '';
         const cursorStyle = productIndex !== -1 ? `style="cursor:pointer"` : '';
 
         total += item.price * item.qty;
+
+        const removeText = "X";
+        const buyText = translations[currentLang].btn_buy;
+
         cartItems.innerHTML += `
       <div class="cart-item">
         <img src="${item.img}" alt="${item.name}" ${clickAttr} ${cursorStyle}>
@@ -496,13 +1233,14 @@
         </div>
         <span>${item.price * item.qty * exchangeRate}֏</span>
         <div style="display:flex; align-items:center;">
-          <button class="cart-buy-btn" onclick="startPurchase(mcProducts[${productIndex}])">Buy</button>
-          <button class="remove-btn" onclick="removeItem(${index})">X</button>
+          <button class="cart-buy-btn" onclick="startPurchase(mcProducts[${productIndex}])">${buyText}</button>
+          <button class="remove-btn" onclick="removeItem(${index})">${removeText}</button>
         </div>
       </div>
     `;
       });
-      cartTotal.textContent = `Ընդհանուր՝ ${total * exchangeRate}֏`;
+      const totalText = translations[currentLang].total;
+      cartTotal.textContent = `${totalText} ${total * exchangeRate}֏`;
       document.getElementById('bulkBuyBtn').style.display = cart.length > 0 ? 'block' : 'none';
       updateBadge();
     }
@@ -528,183 +1266,205 @@
 
 
     // Products
-    const mcProducts = [
-      {
-        name: "Apple iPhone 17 Pro",
-        price: 1500,
-        category: "Phones",
-        img: "https://www.mobilecentre.am/img/prodpic/0d13f4ff5cb782c9c5e8New_Project_-_2025-09-19T105223.627.png",
-        description: `
-      <strong>Display:</strong> 6.3-inch Super Retina XDR OLED<br>
-      <strong>Processor:</strong> A19 Bionic chip (3nm)<br>
-      <strong>Camera:</strong> 48MP Main, 48MP Ultra Wide, 48MP Telephoto (5x Optical Zoom)<br>
-      <strong>Battery:</strong> Up to 29 hours video playback<br>
-      <strong>Material:</strong> Grade 5 Titanium<br>
-      <strong>Radios:</strong> 5G, Wi-Fi 7, Bluetooth 5.4, NFC, Ultra Wideband 2`
-      },
-      {
-        name: "Samsung Galaxy S25 Ultra",
-        price: 1000,
-        category: "Phones",
-        img: "https://www.mobilecentre.am/img/prodpic/ed6f720b90d82108d29cNew_Project__1_.png",
-        description: `
-      <strong>Display:</strong> 6.8-inch Dynamic AMOLED 2X, 120Hz<br>
-      <strong>Processor:</strong> Snapdragon 8 Gen 5 for Galaxy<br>
-      <strong>Camera:</strong> 200MP Main, 50MP Periscope, 50MP Ultra Wide<br>
-      <strong>Battery:</strong> 5000mAh, 45W charging<br>
-      <strong>S Pen:</strong> Built-in S Pen with 2.8ms latency<br>
-      <strong>Size:</strong> 162.3 x 79.0 x 8.6 mm`
-      },
-      {
-        name: "Samsung Galaxy S25+",
-        price: 900,
-        category: "Phones",
-        img: "https://www.mobilecentre.am/img/prodpic/6e069e97176168f2d850New_Project__9_.png",
-        description: `
-      <strong>Display:</strong> 6.7-inch Dynamic AMOLED 2X, QHD+<br>
-      <strong>Processor:</strong> Exynos 2500 / Snapdragon 8 Gen 5<br>
-      <strong>Camera:</strong> 50MP Main, 12MP Ultra Wide, 10MP Telephoto<br>
-      <strong>Battery:</strong> 4900mAh, 45W charging<br>
-      <strong>Radios:</strong> 5G, Wi-Fi 6E/7, Bluetooth 5.3`
-      },
-      {
-        name: "Samsung Galaxy Z Fold 7",
-        price: 1700,
-        category: "Phones",
-        img: "https://www.mobilecentre.am/img/prodpic/4b89c1e643a84220b346New_Project_-_2025-07-10T102415.751.png",
-        description: `
-      <strong>Main Screen:</strong> 7.6-inch QXGA+ Dynamic AMOLED 2X<br>
-      <strong>Cover Screen:</strong> 6.2-inch HD+ Dynamic AMOLED 2X<br>
-      <strong>Hinge:</strong> Armor Aluminum, IPX8 water resistance<br>
-      <strong>Multitasking:</strong> Run up to 3 apps simultaneously<br>
-      <strong>Camera:</strong> Under-display camera (4MP), 50MP Rear Triple Cam`
-      },
-      {
-        name: "Sony PlayStation 5 Slim",
-        price: 700,
-        category: "Console",
-        img: "https://www.mobilecentre.am/img/prodpic/e95ab7ec01b41bb95ee1%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82__15_.png",
-        description: `
-      <strong>Storage:</strong> 1TB Custom SSD<br>
-      <strong>Graphics:</strong> AMD Radeon RDNA 2-based engine, Ray Tracing<br>
-      <strong>Resolution:</strong> Up to 4K 120Hz, 8K Output support<br>
-      <strong>Dimensions:</strong> 358 x 96 x 216 mm (approx. 30% smaller)<br>
-      <strong>Controller:</strong> DualSense Wireless Controller included`
-      },
-      {
-        name: "Apple Airpods 4 (MXP63)",
-        price: 150,
-        category: "Audio",
-        img: "https://www.mobilecentre.am/img/prodpic/518bc216ce0742a8df2aNew_Project__23_.png",
-        description: `
-      <strong>Audio:</strong> Personalized Spatial Audio with dynamic head tracking<br>
-      <strong>Chip:</strong> H2 headphone chip<br>
-      <strong>Battery:</strong> Up to 6 hours listening time, 30 hours with case<br>
-      <strong>Connectivity:</strong> Bluetooth 5.3<br>
-      <strong>Features:</strong> Adaptive EQ, Sweat and water resistant (IPX4)`
-      },
-      {
-        name: "Google Pixel 10 Pro XL",
-        price: 1200,
-        category: "Phones",
-        img: "https://www.att.com/scmsassets/global/devices/phones/google/google-pixel-10-pro-xl/defaultimage/obsidian-hero-zoom.png",
-        description: `
-      <strong>Display:</strong> 6.9-inch Super Actua Display, LTPO OLED<br>
-      <strong>Processor:</strong> Google Tensor G5 (3nm custom silicon)<br>
-      <strong>Camera:</strong> 50MP Triple Camera System, AI Magic Editor<br>
-      <strong>Battery:</strong> 5500mAh, 45W charging<br>
-      <strong>AI:</strong> Gemini Nano integrated`
-      },
-      {
-        name: "Xiaomi 15T Pro",
-        price: 800,
-        category: "Phones",
-        img: "https://vega.am/image/cache/catalog/1HRACH/2020/2021/2025/Noyember/Smartfon/%20XIAOMI%2015T%20Pro%2012GB%20512GB%20(Black)%20(2506BPN68G)%20(3)-2000x1500.jpg",
-        description: `
-      <strong>Display:</strong> 144Hz CrystalRes AMOLED<br>
-      <strong>Processor:</strong> MediaTek Dimensity 9400<br>
-      <strong>Camera:</strong> Leica 200MP Professional System<br>
-      <strong>Charging:</strong> 120W HyperCharge (0-100% in 19 mins)<br>
-      <strong>Build:</strong> IP68 Dust/Water Resistant`
-      },
-      {
-        name: "Dyson Airwrap Multi-styler",
-        price: 600,
-        category: "Beauty",
-        img: "https://mgviplounge.com/cdn/shop/files/AIRWRAP-BLUE-BLUSH_PDP_HERO.png?v=1720527551",
-        description: `
-      <strong>Technology:</strong> Coanda airflow no heat damage<br>
-      <strong>Attachments:</strong> 6 styling attachments included<br>
-      <strong>Motor:</strong> Dyson V9 digital motor<br>
-      <strong>Control:</strong> Intelligent heat control (measures 40x/sec)<br>
-      <strong>Usage:</strong> Curl, shape, smooth, and hide flyaways`
-      },
-      {
-        name: "JBL PartyBox 310",
-        price: 550,
-        category: "Audio",
-        img: "https://www.thesoundfactor.com/cdn/shop/products/1-500x500.jpg?v=1626264092",
-        description: `
-      <strong>Sound:</strong> 240W JBL Pro Sound<br>
-      <strong>Battery:</strong> 18 hours playtime<br>
-      <strong>Light Show:</strong> Dynamic light show synced to beat<br>
-      <strong>Inputs:</strong> Mic and Guitar inputs, USB, Bluetooth<br>
-      <strong>Portability:</strong> Telescopic handle and built-in wheels`
-      },
-      {
-        name: "MacBook Pro M4",
-        price: 2500,
-        category: "Laptops",
-        img: "images/macbook_pro_m4.png",
-        description: `
-      <strong>Display:</strong> 14-inch or 16-inch Liquid Retina XDR<br>
-      <strong>Processor:</strong> Apple M4, M4 Pro, or M4 Max chip<br>
-      <strong>Memory:</strong> Up to 128GB unified memory<br>
-      <strong>Storage:</strong> Up to 8TB SSD<br>
-      <strong>Battery:</strong> Up to 24 hours battery life<br>
-      <strong>Camera:</strong> 12MP Center Stage camera`
-      },
-      {
-        name: "Sony WH-1000XM5",
-        price: 350,
-        category: "Audio",
-        img: "images/sony_wh_1000xm5.png",
-        description: `
-      <strong>Noise Canceling:</strong> Industry-leading noise canceling with two processors<br>
-      <strong>Audio:</strong> High-Resolution Audio wireless<br>
-      <strong>Call Quality:</strong> Industry-leading call quality with four microphones<br>
-      <strong>Battery:</strong> Up to 30-hour battery life<br>
-      <strong>Comfort:</strong> Lightweight design with soft fit leather`
-      },
-      {
-        name: "iPad Pro M4",
-        price: 1100,
-        category: "Tablets",
-        img: "images/ipad_pro_m4.png",
-        description: `
-      <strong>Display:</strong> Ultra Retina XDR with Tandem OLED technology<br>
-      <strong>Processor:</strong> Apple M4 chip<br>
-      <strong>Design:</strong> Thinnest Apple product ever<br>
-      <strong>Connectivity:</strong> 5G and Wi-Fi 6E<br>
-      <strong>Accessory:</strong> Works with Apple Pencil Pro and Magic Keyboard`
-      },
-      {
-        name: "Nintendo Switch OLED",
-        price: 350,
-        category: "Console",
-        img: "images/nintendo_switch_oled.png",
-        description: `
-      <strong>Display:</strong> 7-inch OLED screen with vibrant colors<br>
-      <strong>Modes:</strong> TV, Tabletop, and Handheld modes<br>
-      <strong>Storage:</strong> 64 GB internal storage<br>
-      <strong>Audio:</strong> Enhanced audio in handheld and tabletop modes<br>
-      <strong>Stand:</strong> Wide, adjustable stand`
+    let mcProducts = [];
+
+
+
+    // Call fetchProducts when script loads
+    // Moved to bottom to ensure translations are loaded
+    // fetchProducts();
+    // fetchCategories();
+
+    // Categories
+    let mcCategories = [];
+
+    async function fetchCategories() {
+      try {
+        const response = await fetch(`${API_URL}/categories`);
+        if (response.ok) {
+          mcCategories = await response.json();
+          renderCategories();
+        } else {
+          console.error('Failed to fetch categories');
+        }
+      } catch (error) {
+        console.error('Error fetching categories:', error);
       }
-    ];
+    }
+
+
+
+    async function fetchProducts() {
+      try {
+        const response = await fetch(`${API_URL}/products`);
+        if (response.ok) {
+          mcProducts = await response.json();
+          renderProducts();
+          renderCart(); // Fix: Render cart AFTER products are loaded
+        } else {
+          console.error('Failed to fetch products');
+          showToast('Error loading products');
+        }
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        showToast('Connection error');
+      }
+    }
+
+
+    function renderCategories() {
+      // 1. Render Home Page Bar (Pills)
+      const homeBar = document.getElementById('homeCategoryBar');
+      if (homeBar) {
+        homeBar.innerHTML = `
+          <div class="category-pill active" onclick="selectCategory('All')">${getTransCat('All')}</div>
+        `;
+        mcCategories.forEach(cat => {
+          homeBar.innerHTML += `
+            <div class="category-pill" onclick="selectCategory('${cat.name}')">
+              <span>${cat.icon}</span> ${getTransCat(cat.name)}
+            </div>
+          `;
+        });
+      }
+
+      // 2. Render Categories Page Grid (Existing)
+      const grid = document.getElementById('categoryGrid');
+      if (grid) {
+        grid.innerHTML = '';
+        mcCategories.forEach(cat => {
+          grid.innerHTML += `
+            <div class="category-card" onclick="selectCategory('${cat.name}')">
+              <span class="icon">${cat.icon}</span>
+              <span>${getTransCat(cat.name)}</span>
+            </div>
+          `;
+        });
+      }
+
+      // 3. Render Select Options (Only for new product adds - usually English is fine for logic, but UI can be translated)
+      const select = document.getElementById('newProdCategory');
+      if (select) {
+        select.innerHTML = '';
+        mcCategories.forEach(cat => {
+          select.innerHTML += `<option value="${cat.name}">${getTransCat(cat.name)}</option>`;
+        });
+      }
+
+      // Update highlight after render
+      updatePillsStyles();
+    }
+
+    // Helper to keep pills highlighted correctly
+    let currentCategoryFilter = 'All';
+    function updatePillsStyles() {
+      const pills = document.querySelectorAll('.category-pill');
+      const translatedFilter = getTransCat(currentCategoryFilter);
+      const translatedAll = getTransCat('All');
+
+      pills.forEach(pill => {
+        // Check against the visible text which is translated
+        if (pill.innerText.includes(translatedFilter) || (currentCategoryFilter === 'All' && pill.innerText.includes(translatedAll))) {
+          pill.classList.add('active');
+        } else {
+          pill.classList.remove('active');
+        }
+      });
+    }
+
+    // Add Category Functions
+    function openAddCategoryModal() {
+      document.getElementById('addCategoryModal').style.display = 'block';
+    }
+
+    function closeAddCategoryModal() {
+      document.getElementById('addCategoryModal').style.display = 'none';
+    }
+
+    async function addCategory() {
+      const name = document.getElementById('newCatName').value;
+      const icon = document.getElementById('newCatIcon').value;
+
+      if (!name || !icon) {
+        alert('Please fill in Name and Icon');
+        return;
+      }
+
+      const newCategory = { name, icon };
+
+      try {
+        const res = await fetch(`${API_URL}/categories`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newCategory)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast(translations[currentLang].toast_added); // Reusing toast
+          closeAddCategoryModal();
+          fetchCategories(); // Refresh list
+          document.getElementById('newCatName').value = '';
+          document.getElementById('newCatIcon').value = '';
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to connect to server');
+      }
+    }
+
+
+
+    function openManageCategoriesModal() {
+      const modal = document.getElementById('manageCategoriesModal');
+      const list = document.getElementById('manageCategoriesList');
+      list.innerHTML = '';
+
+      mcCategories.forEach((cat) => {
+        list.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #eee;">
+            <span style="font-weight:bold;">${cat.icon} ${cat.name}</span>
+            <button onclick="deleteCategory('${cat.name}')" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer;">Delete</button>
+          </div>
+        `;
+      });
+      modal.style.display = 'block';
+    }
+
+    function closeManageCategoriesModal() {
+      document.getElementById('manageCategoriesModal').style.display = 'none';
+    }
+
+    async function deleteCategory(name) {
+      if (!confirm(`Are you sure you want to delete category "${name}"?`)) return;
+
+      try {
+        const res = await fetch(`${API_URL}/categories/${name}`, { method: 'DELETE' });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast('Category Deleted');
+          // Refresh
+          fetchCategories();
+          closeManageCategoriesModal();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to delete category');
+      }
+    }
 
     function renderProducts(categoryFilter = 'All') {
+      currentCategoryFilter = categoryFilter; // Update global state
       const container = document.getElementById('mcProductsContainer');
       container.innerHTML = '';
+
+      // Update pills visual state
+      updatePillsStyles();
 
       // Add filter indicator if a specific category is selected
       if (categoryFilter !== 'All') {
@@ -712,9 +1472,19 @@
         resetBtn.style.width = '100%';
         resetBtn.style.padding = '10px 20px';
         resetBtn.style.textAlign = 'left';
+
+        // Translate "Reset Filter"
+        const resetText = {
+          EN: "Reset Filter", RU: "Сбросить фильтр", HY: "Մաքրել ֆիլտրը"
+        }[currentLang] || "Reset Filter";
+
+        const catLabel = {
+          EN: "Category:", RU: "Категория:", HY: "Բաժին՝"
+        }[currentLang] || "Category:";
+
         resetBtn.innerHTML = `
-          <span style="font-weight:bold; color:#777;">Category: ${categoryFilter}</span>
-          <button onclick="renderProducts('All')" style="background:#dc3545; padding:5px 10px; margin-left:10px; font-size:12px;">Reset Filter</button>
+          <span style="font-weight:bold; color:#777;">${catLabel} ${getTransCat(categoryFilter)}</span>
+          <button onclick="renderProducts('All')" style="background:black; color:white; border:none; border-radius:15px; padding:5px 12px; margin-left:10px; font-size:12px; cursor:pointer;">${resetText}</button>
           <hr style="border:0; border-top:1px solid #eee; margin-top:10px;">
         `;
         container.appendChild(resetBtn);
@@ -723,12 +1493,15 @@
       mcProducts.forEach((item, index) => {
         if (categoryFilter !== 'All' && item.category !== categoryFilter) return;
 
+        const trans = getTransProduct(item.name, item.description);
+        const btnText = translations[currentLang].btn_add_to_cart;
+
         container.innerHTML += `
           <div class="product">
-            <img src="${item.img}" alt="${item.name}" onclick="openModal(${index})">
-            <h3 onclick="openModal(${index})" style="cursor:pointer;">${item.name}</h3>
+            <img src="${item.img}" alt="${trans.name}" onclick="openModal(${index})">
+            <h3 onclick="openModal(${index})" style="cursor:pointer;">${trans.name}</h3>
             <p>${item.price * exchangeRate}֏</p>
-            <button onclick="addToCart('${item.name}', ${item.price}, '${item.img}')">Add to Cart</button>
+            <button onclick="addToCart(event, '${item.name}', ${item.price}, '${item.img}')">${btnText}</button>
           </div>
         `;
       });
@@ -736,28 +1509,110 @@
 
 
     function selectCategory(category) {
-      renderProducts(category);
+      renderProducts(category); // Pass English key
       switchTab('homePage', document.querySelector('.nav-item')); // Switch back to Home
     }
 
     // Modal
+    // Modal State
+    let currentModalProduct = null;
+    let currentImageIndex = 0;
+    let currentImages = [];
+
     function openModal(index, fromCart = false) {
       const product = mcProducts[index];
-      document.getElementById('modalImg').src = product.img;
-      document.getElementById('modalTitle').innerText = product.name;
+      currentModalProduct = product;
+      currentImageIndex = 0;
+
+      // Determine images: favor 'images' array, fallback to 'img'
+      if (product.images && product.images.length > 0) {
+        currentImages = product.images;
+      } else {
+        currentImages = [product.img];
+      }
+
+      updateModalImage();
+      renderThumbnails(); // Render thumbnails
+
+      const trans = getTransProduct(product.name, product.description);
+
+      document.getElementById('modalTitle').innerText = trans.name;
       document.getElementById('modalPrice').innerText = `${product.price * exchangeRate}֏`;
-      document.getElementById('modalDesc').innerHTML = product.description;
+      document.getElementById('modalDesc').innerHTML = trans.desc;
       const btn = document.getElementById('modalAddToCartBtn');
 
       if (fromCart) {
-        btn.innerText = "Buy";
+        btn.innerText = translations[currentLang].btn_buy || "Buy";
         btn.onclick = function () { startPurchase(product); };
       } else {
-        btn.innerText = "Add to Cart";
-        btn.onclick = function () { addToCart(product.name, product.price, product.img); closeModal(); }
+        btn.innerText = translations[currentLang].btn_add_to_cart || "Add to Cart";
+        // Passing event here might be tricky because it's asynchronous effectively
+        btn.onclick = function (e) {
+          addToCart(e, product.name, product.price, product.img);
+          closeModal();
+        }
       }
 
       document.getElementById('productModal').style.display = "block";
+    }
+
+    function renderThumbnails() {
+      const container = document.getElementById('modalThumbnails');
+      container.innerHTML = '';
+
+      if (currentImages.length <= 1) {
+        container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = 'flex';
+
+      currentImages.forEach((src, idx) => {
+        const thumb = document.createElement('img');
+        thumb.src = src;
+        thumb.className = `thumbnail ${idx === 0 ? 'active' : ''}`;
+        thumb.onclick = () => selectImage(idx);
+        container.appendChild(thumb);
+      });
+    }
+
+    function selectImage(index) {
+      currentImageIndex = index;
+      updateModalImage();
+    }
+
+    function updateModalImage() {
+      const img = document.getElementById('modalImg');
+      img.src = currentImages[currentImageIndex];
+
+      // Hide arrows if only 1 image
+      const prevBtn = document.querySelector('.prev-btn');
+      const nextBtn = document.querySelector('.next-btn');
+
+      if (currentImages.length > 1) {
+        prevBtn.style.display = 'block';
+        nextBtn.style.display = 'block';
+      } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+      }
+
+      // Update active thumbnail
+      const thumbs = document.querySelectorAll('.thumbnail');
+      thumbs.forEach((t, i) => {
+        if (i === currentImageIndex) t.classList.add('active');
+        else t.classList.remove('active');
+      });
+    }
+
+    function changeImage(n) {
+      currentImageIndex += n;
+      if (currentImageIndex >= currentImages.length) {
+        currentImageIndex = 0;
+      } else if (currentImageIndex < 0) {
+        currentImageIndex = currentImages.length - 1;
+      }
+      updateModalImage();
     }
 
     let selectedProductForPurchase = null;
@@ -815,11 +1670,12 @@
         .then(response => response.json())
         .then(data => {
           if (data.success) {
-            showToast("Purchase successful! Check your email.");
+            showToast(translations[currentLang].toast_purchase || "Purchase successful! Check your email.");
+
+            // Save email for Orders page
+            localStorage.setItem('userEmail', email);
+
             document.getElementById('purchaseOverlay').style.display = 'none';
-            // cart = []; // Don't remove items from cart after buying
-            // saveCart();
-            // renderCart();
             selectedProductForPurchase = null;
           } else {
             alert("Error: " + data.message);
@@ -834,81 +1690,6 @@
     function closeModal() { document.getElementById('productModal').style.display = "none"; }
     window.onclick = function (event) { if (event.target == document.getElementById('productModal')) closeModal(); }
 
-    // Login Overlay
-    function openLogin() {
-      document.getElementById('loginOverlay').style.display = 'flex';
-    }
-    function closeLogin() {
-      document.getElementById('loginOverlay').style.display = 'none';
-    }
-
-    // Signup Overlay
-    function openSignup() {
-      document.getElementById('signupOverlay').style.display = 'flex';
-    }
-    function closeSignup() {
-      document.getElementById('signupOverlay').style.display = 'none';
-    }
-
-    // Verification Logic (Connected to Backend)
-    function sendVerificationCode() {
-      const email = document.getElementById('signupEmail').value;
-      const name = document.getElementById('signupName').value;
-
-      if (!email) { alert("Please enter your email"); return; }
-
-      fetch(`${API_URL}/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name })
-      })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert("Verification code has been sent to your email!");
-
-            document.getElementById('signupOverlay').style.display = 'none';
-            document.getElementById('verifyOverlay').style.display = 'flex';
-          } else {
-            alert("Error: " + data.message);
-          }
-        })
-        .catch(err => {
-          console.error(err);
-          alert("Failed to connect to server. Make sure 'node server.js' is running!");
-        });
-    }
-
-    function closeVerify() {
-      document.getElementById('verifyOverlay').style.display = 'none';
-      document.getElementById('signupOverlay').style.display = 'flex';
-    }
-
-    function verifyCode() {
-      const email = document.getElementById('signupEmail').value;
-      const code = document.getElementById('verificationCodeInput').value;
-
-      fetch(`${API_URL}/verify`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code })
-      })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert("Verification Successful! You are now registered.");
-            document.getElementById('verifyOverlay').style.display = 'none';
-            document.getElementById('profilePage').innerHTML = `<h2>👤 Profile</h2><p>Welcome, ${document.getElementById('signupName').value}!</p><p>Email: ${email}</p><button style="background:red;" onclick="location.reload()">Logout</button>`;
-          } else {
-            alert("Invalid code: " + data.message);
-          }
-        })
-        .catch(err => {
-          console.error(err);
-          alert("Error verifying code.");
-        });
-    }
-
     // Tab Switching
     function switchTab(tabId, navElement) {
       // Hide all pages
@@ -922,11 +1703,458 @@
 
       // Scroll to top
       window.scrollTo(0, 0);
+
+      // if orders page, refresh it
+      if (tabId === 'ordersPage') {
+        renderOrdersPage();
+      }
+    }
+
+    // Orders Logic
+    function renderOrdersPage() {
+      const container = document.getElementById('ordersContainer');
+      const email = localStorage.getItem('userEmail');
+
+      if (!email) {
+        container.innerHTML = `
+                <div class="email-prompt-container">
+                    <p style="margin-bottom:15px;">${translations[currentLang].enter_email_orders}</p>
+                    <input type="email" id="manualOrderEmail" placeholder="Email" style="padding:10px; width:100%; max-width:300px; border-radius:8px; border:1px solid #ccc;">
+                    <button onclick="saveManualEmail()" style="margin-top:10px; width:auto;">Search</button>
+                </div>
+            `;
+        return;
+      }
+
+      fetch(`${API_URL}/orders?email=${email}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:40px; color:#999;">${translations[currentLang].order_empty}</div>`;
+            return;
+          }
+
+          let html = '';
+          data.forEach(order => {
+            const statusClass = `status-${order.status}`;
+            const canCancel = order.status !== 'Cancelled';
+
+            let itemsHtml = '';
+            order.items.forEach(item => {
+              // Fallback image if missing
+              const img = item.img || 'https://via.placeholder.com/50';
+              itemsHtml += `
+                            <div class="order-item-row">
+                                <div class="order-item-info">
+                                    <img src="${img}" alt="${item.name}" class="order-item-img">
+                                    <div class="order-item-text">
+                                        <span class="order-item-name">${item.name}</span>
+                                        <span class="order-item-qty">Qty: ${item.qty}</span>
+                                    </div>
+                                </div>
+                                <span style="font-weight:600;">${item.price * item.qty * exchangeRate}֏</span>
+                            </div>
+                        `;
+            });
+
+            html += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div style="display:flex; flex-direction:column;">
+                                    <span class="order-id">Order #${order.id.slice(-6)}</span>
+                                    <span style="font-size:11px; color:#999;">${new Date(Number(order.id)).toLocaleDateString()}</span> 
+                                </div>
+                                <span class="order-status ${statusClass}">${order.status}</span>
+                            </div>
+                            <div class="order-items">
+                                ${itemsHtml}
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; padding-top:10px; border-top:1px solid #eee;">
+                                    <span style="font-size:14px; color:#555;">${translations[currentLang].total}</span>
+                                    <span style="font-size:16px; font-weight:700; color:var(--primary);">${order.total}</span>
+                                </div>
+                            </div>
+                            ${canCancel ? `
+                                <button class="cancel-order-btn" onclick="cancelOrder('${order.id}')">
+                                    ${translations[currentLang].btn_cancel}
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+          });
+          container.innerHTML = html;
+        })
+        .catch(err => {
+          console.error(err);
+          container.innerHTML = '<div style="text-align:center; color:red;">Error loading orders</div>';
+        });
+    }
+
+    function saveManualEmail() {
+      const email = document.getElementById('manualOrderEmail').value;
+      if (email) {
+        localStorage.setItem('userEmail', email);
+        renderOrdersPage();
+      }
+    }
+
+    function cancelOrder(orderId) {
+      if (!confirm(translations[currentLang].delete_confirm)) return;
+
+      const email = localStorage.getItem('userEmail');
+      fetch(`${API_URL}/cancel-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, email })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            showToast("Order Cancelled");
+            renderOrdersPage();
+          } else {
+            alert(data.message);
+          }
+        })
+        .catch(console.error);
     }
 
     // Initializations after all definitions
-    renderCart();
-    renderProducts();
+    // renderCart() removed from here - it is called in changeLanguage() at the bottom
+
+
+    // Hero Banner Logic
+    // Using high-quality Unsplash images of real tech products (iPhone, MacBook, Sony Headphones)
+    const heroImages = [
+      'https://images.unsplash.com/photo-1695048133142-1a20484d2569?q=80&w=2070&auto=format&fit=crop', // iPhone 15 Pro Titanium
+      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=2026&auto=format&fit=crop', // MacBook Pro Minimal
+      'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=1976&auto=format&fit=crop'  // Sony Headphones Black
+    ];
+    let currentHeroIndex = 0;
+
+    function initHero() {
+      const container = document.getElementById('heroBanner');
+      if (!container) return;
+
+      const heroContentTexts = {
+        EN: [
+          { title: "iPhone 15 Pro", subtitle: "Titanium. So strong. So light. So Pro." },
+          { title: "MacBook Pro", subtitle: "Mind-blowing. Head-turning." },
+          { title: "Sony WH-1000XM5", subtitle: "Your world. Nothing else." }
+        ],
+        RU: [
+          { title: "iPhone 15 Pro", subtitle: "Титан. Прочный. Легкий. Про." },
+          { title: "MacBook Pro", subtitle: "Сногсшибательный. Впечатляющий." },
+          { title: "Sony WH-1000XM5", subtitle: "Твой мир. И ничего лишнего." }
+        ],
+        HY: [
+          { title: "iPhone 15 Pro", subtitle: "Տիտան: Ամուր: Թեթև: Pro:" },
+          { title: "MacBook Pro", subtitle: "Հզորություն, որը գրավում է:" },
+          { title: "Sony WH-1000XM5", subtitle: "Քո աշխարհը: Ուրիշ ոչինչ:" }
+        ]
+      };
+
+      const texts = heroContentTexts[currentLang] || heroContentTexts['EN'];
+
+      // Clear existing slides
+      container.innerHTML = '';
+
+      heroImages.forEach((img, index) => {
+        const slide = document.createElement('div');
+        slide.className = `hero-slide ${index === 0 ? 'active' : ''}`;
+        slide.style.backgroundImage = `url('${img}')`;
+        slide.innerHTML = `
+          <div class="hero-content">
+            <h2>${texts[index].title}</h2>
+            <p>${texts[index].subtitle}</p>
+          </div>
+        `;
+        container.appendChild(slide);
+      });
+
+      // Clear interval if exists
+      if (window.heroInterval) clearInterval(window.heroInterval);
+
+      window.heroInterval = setInterval(() => {
+        const slides = document.querySelectorAll('.hero-slide');
+        if (slides.length === 0) return;
+        slides[currentHeroIndex].classList.remove('active');
+        currentHeroIndex = (currentHeroIndex + 1) % slides.length;
+        slides[currentHeroIndex].classList.add('active');
+      }, 5000);
+    }
+
+    // Language Logic
+    const translations = {
+      EN: {
+        nav_home: "Home",
+        nav_categories: "Categories",
+        nav_cart: "Cart",
+        nav_orders: "My Orders",
+        categories_title: "Categories",
+        cart_title: "🛒 Your Cart",
+        btn_buy_all: "Buy All Items",
+        cart_empty: "Your cart is empty.",
+        btn_buy: "Buy",
+        btn_add_to_cart: "Add to Cart",
+        hero_new: "New Arrivals",
+        hero_sub: "Minimal Collection 2025",
+        pill_all: "All",
+        total: "Total:",
+        confirm_purchase: "Complete Purchase",
+        btn_buy_now: "Buy Now",
+        email_placeholder: "Enter your email to receive confirmation",
+        toast_added: "Added to cart!",
+        toast_welcome: "Welcome to Yerevan Shop!",
+        toast_purchase: "Purchase successful! Check your email.",
+        delete_confirm: "Are you sure you want to delete this item?",
+        order_empty: "No orders found.",
+        btn_cancel: "Cancel Order",
+        enter_email_orders: "Enter your email to search orders"
+      },
+      RU: {
+        nav_home: "Главная",
+        nav_categories: "Категории",
+        nav_cart: "Корзина",
+        nav_orders: "Мои Заказы",
+        categories_title: "Категории",
+        cart_title: "🛒 Ваша Корзина",
+        btn_buy_all: "Купить все",
+        cart_empty: "Ваша корзина пуста.",
+        btn_buy: "Купить",
+        btn_add_to_cart: "В корзину",
+        hero_new: "Новинки",
+        hero_sub: "Минимал Коллекция 2025",
+        pill_all: "Все",
+        total: "Итого:",
+        confirm_purchase: "Оформить заказ",
+        btn_buy_now: "Купить сейчас",
+        email_placeholder: "Введите email для подтверждения",
+        toast_added: "Добавлено в корзину!",
+        toast_welcome: "Добро пожаловать в Yerevan Shop!",
+        toast_purchase: "Покупка успешна! Проверьте email.",
+        delete_confirm: "Вы уверены, что хотите удалить этот товар?",
+        order_empty: "Заказов не найдено.",
+        btn_cancel: "Отменить",
+        enter_email_orders: "Введите email для поиска заказов"
+      },
+      HY: {
+        nav_home: "Գլխավոր",
+        nav_categories: "Բաժիններ",
+        nav_cart: "Զամբյուղ",
+        nav_orders: "Պատվերներ",
+        categories_title: "Բաժիններ",
+        cart_title: "🛒 Ձեր Զամբյուղը",
+        btn_buy_all: "Գնել բոլորը",
+        cart_empty: "Ձեր զամբյուղը դատարկ է:",
+        btn_buy: "Գնել",
+        btn_add_to_cart: "Ավելացնել",
+        hero_new: "Նորույթներ",
+        hero_sub: "Մինիմալ Կոլեկցիա 2025",
+        pill_all: "Բոլորը",
+        total: "Ընդհանուր՝",
+        confirm_purchase: "Հաստատել գնումը",
+        btn_buy_now: "Գնել հիմա",
+        email_placeholder: "Մուտքագրեք ձեր էլ. հասցեն",
+        toast_added: "Ավելացված է զամբյուղում!",
+        toast_welcome: "Բարի գալուստ Yerevan Shop!",
+        toast_purchase: "Գնումը կատարված է: Ստուգեք ձեր էլ. հասցեն:",
+        delete_confirm: "Համոզվա՞ծ եք, որ ցանկանում եք ջնջել:",
+        order_empty: "Պատվերներ չկան:",
+        btn_cancel: "Չեղարկել",
+        enter_email_orders: "Մուտքագրեք ձեր էլ. հասցեն՝ պատվերները տեսնելու համար"
+      }
+    };
+
+    // Category Translations
+    const categoryTranslations = {
+      "Phones": { HY: "Հեռախոսներ", RU: "Телефоны", EN: "Phones" },
+      "Laptops": { HY: "Նոութբուքեր", RU: "Ноутбуки", EN: "Laptops" },
+      "Audio": { HY: "Աուդիո", RU: "Аудио", EN: "Audio" },
+      "Tablet": { HY: "Պլանշետներ", RU: "Планшеты", EN: "Tablets" },
+      "Tablets": { HY: "Պլանշետներ", RU: "Планшеты", EN: "Tablets" },
+      "Wearables": { HY: "Ժամացույցներ", RU: "Часы", EN: "Wearables" },
+      "Console": { HY: "Կոնսոլներ", RU: "Консоли", EN: "Consoles" },
+      "Beauty": { HY: "Գեղեցկություն", RU: "Красота", EN: "Beauty" },
+      "Cameras": { HY: "Տեսախցիկներ", RU: "Камеры", EN: "Cameras" },
+      "All": { HY: "Բոլորը", RU: "Все", EN: "All" }
+    };
+
+    // Product Translations (Partial sample for key items, generic fallback for others if needed)
+    // In a real app, this would be in the DB. Here we hardcode for the User Requirement.
+    const productTranslations = {
+      "Apple iPhone 17 Pro": {
+        HY: { name: "Apple iPhone 17 Pro", desc: "<strong>Էկրան՝</strong> 6.3\" Super Retina XDR<br><strong>Չիպ՝</strong> A19 Bionic<br><strong>Տեսախցիկ՝</strong> 48MP Եռակի<br><strong>Մարտկոց՝</strong> Մինչև 29 ժամ" },
+        RU: { name: "Apple iPhone 17 Pro", desc: "<strong>Экран:</strong> 6.3\" Super Retina XDR<br><strong>Чип:</strong> A19 Bionic<br><strong>Камера:</strong> 48MP Тройная<br><strong>Батарея:</strong> До 29 часов" }
+      },
+      "Samsung Galaxy S25 Ultra": {
+        HY: { name: "Samsung Galaxy S25 Ultra", desc: "<strong>Էկրան՝</strong> 6.8\" Dynamic AMOLED 2X<br><strong>Չիպ՝</strong> Snapdragon 8 Gen 5<br><strong>Տեսախցիկ՝</strong> 200MP Main<br><strong>S Pen՝</strong> Ներառված է" },
+        RU: { name: "Samsung Galaxy S25 Ultra", desc: "<strong>Экран:</strong> 6.8\" Dynamic AMOLED 2X<br><strong>Чип:</strong> Snapdragon 8 Gen 5<br><strong>Камера:</strong> 200MP Main<br><strong>S Pen:</strong> В комплекте" }
+      },
+      "Samsung Galaxy S25+": {
+        HY: { name: "Samsung Galaxy S25+", desc: "<strong>Էկրան՝</strong> 6.7\" Dynamic AMOLED 2X<br><strong>Տեսախցիկ՝</strong> 50MP Main<br><strong>Մարտկոց՝</strong> 4900mAh" },
+        RU: { name: "Samsung Galaxy S25+", desc: "<strong>Экран:</strong> 6.7\" Dynamic AMOLED 2X<br><strong>Камера:</strong> 50MP Main<br><strong>Батарея:</strong> 4900mAh" }
+      },
+      "Samsung Galaxy Z Fold 7": {
+        HY: { name: "Samsung Galaxy Z Fold 7", desc: "<strong>Էկրան՝</strong> 7.6\" QXGA+<br><strong>Մուլտիտասկինգ՝</strong> 3 հավելված միաժամանակ<br><strong>Տեսախցիկ՝</strong> 50MP" },
+        RU: { name: "Samsung Galaxy Z Fold 7", desc: "<strong>Экран:</strong> 7.6\" QXGA+<br><strong>Мультизадачность:</strong> 3 приложения<br><strong>Камера:</strong> 50MP" }
+      },
+      "Sony PlayStation 5 Slim": {
+        HY: { name: "Sony PlayStation 5 Slim", desc: "<strong>Հիշողություն՝</strong> 1TB SSD<br><strong>Գրաֆիկա՝</strong> Ray Tracing<br><strong>Չափը՝</strong> 30% փոքր" },
+        RU: { name: "Sony PlayStation 5 Slim", desc: "<strong>Память:</strong> 1TB SSD<br><strong>Графика:</strong> Ray Tracing<br><strong>Размер:</strong> на 30% меньше" }
+      },
+      "Apple Airpods 4 (MXP63)": {
+        HY: { name: "Apple Airpods 4", desc: "<strong>Աուդիո՝</strong> Spatial Audio<br><strong>Չիպ՝</strong> H2<br><strong>Մարտկոց՝</strong> 30 ժամ" },
+        RU: { name: "Apple Airpods 4", desc: "<strong>Аудио:</strong> Spatial Audio<br><strong>Чип:</strong> H2<br><strong>Батарея:</strong> 30 часов" }
+      },
+      "Google Pixel 10 Pro XL": {
+        HY: { name: "Google Pixel 10 Pro XL", desc: "<strong>Էկրան՝</strong> 6.9\" Super Actua<br><strong>Չիպ՝</strong> Tensor G5<br><strong>AI՝</strong> Gemini Nano" },
+        RU: { name: "Google Pixel 10 Pro XL", desc: "<strong>Экран:</strong> 6.9\" Super Actua<br><strong>Чип:</strong> Tensor G5<br><strong>AI:</strong> Gemini Nano" }
+      },
+      "Xiaomi 15T Pro": {
+        HY: { name: "Xiaomi 15T Pro", desc: "<strong>Էկրան՝</strong> 144Hz AMOLED<br><strong>Տեսախցիկ՝</strong> Leica 200MP<br><strong>Լիցքավորում՝</strong> 120W (19 րոպե)" },
+        RU: { name: "Xiaomi 15T Pro", desc: "<strong>Экран:</strong> 144Hz AMOLED<br><strong>Камера:</strong> Leica 200MP<br><strong>Зарядка:</strong> 120W (19 мин)" }
+      },
+      "Dyson Airwrap Multi-styler": {
+        HY: { name: "Dyson Airwrap Multi-styler", desc: "<strong>Տեխնոլոգիա՝</strong> Coanda airflow<br><strong>Շարժիչ՝</strong> Dyson V9<br><strong>Կիրառում՝</strong> Չորացում և հարդարում" },
+        RU: { name: "Dyson Airwrap Multi-styler", desc: "<strong>Технология:</strong> Coanda airflow<br><strong>Мотор:</strong> Dyson V9<br><strong>Применение:</strong> Сушка и укладка" }
+      },
+      "JBL PartyBox 310": {
+        HY: { name: "JBL PartyBox 310", desc: "<strong>Հզորություն՝</strong> 240W Pro Sound<br><strong>Մարտկոց՝</strong> 18 ժամ<br><strong>Լույսեր՝</strong> Դինամիկ շոու" },
+        RU: { name: "JBL PartyBox 310", desc: "<strong>Мощность:</strong> 240W Pro Sound<br><strong>Батарея:</strong> 18 часов<br><strong>Свет:</strong> Динамическое шоу" }
+      },
+      "MacBook Pro M4": {
+        HY: { name: "MacBook Pro M4", desc: "<strong>Չիպ՝</strong> Apple M4<br><strong>Հիշողություն՝</strong> Մինչև 128GB<br><strong>Մարտկոց՝</strong> 24 ժամ" },
+        RU: { name: "MacBook Pro M4", desc: "<strong>Чип:</strong> Apple M4<br><strong>Память:</strong> До 128GB<br><strong>Батарея:</strong> 24 часа" }
+      },
+      "Sony WH-1000XM5": {
+        HY: { name: "Sony WH-1000XM5", desc: "<strong>Աղմուկի չեղարկում՝</strong> Լավագույն դասի<br><strong>Աուդիո՝</strong> Hi-Res Wireless<br><strong>Մարտկոց՝</strong> 30 ժամ" },
+        RU: { name: "Sony WH-1000XM5", desc: "<strong>Шумоподавление:</strong> Лучшее в классе<br><strong>Аудио:</strong> Hi-Res Wireless<br><strong>Батарея:</strong> 30 часов" }
+      },
+      "iPad Pro M4": {
+        HY: { name: "iPad Pro M4", desc: "<strong>Էկրան՝</strong> Ultra Retina XDR<br><strong>Չիպ՝</strong> Apple M4<br><strong>Դիզայն՝</strong> Ամենաբարակը" },
+        RU: { name: "iPad Pro M4", desc: "<strong>Экран:</strong> Ultra Retina XDR<br><strong>Чип:</strong> Apple M4<br><strong>Дизайн:</strong> Самый тонкий" }
+      },
+      "Google Pixel 8 Pro": {
+        HY: { name: "Google Pixel 8 Pro", desc: "<strong>Էկրան՝</strong> Super Actua<br><strong>Տեսախցիկ՝</strong> 50MP Main<br><strong>AI՝</strong> Magic Editor" },
+        RU: { name: "Google Pixel 8 Pro", desc: "<strong>Экран:</strong> Super Actua<br><strong>Камера:</strong> 50MP Main<br><strong>AI:</strong> Magic Editor" }
+      },
+      "Nintendo Switch OLED": {
+        HY: { name: "Nintendo Switch OLED", desc: "<strong>Էկրան՝</strong> 7\" OLED<br><strong>Ռեժիմներ՝</strong> TV, Tabletop<br><strong>Հիշողություն՝</strong> 64GB" },
+        RU: { name: "Nintendo Switch OLED", desc: "<strong>Экран:</strong> 7\" OLED<br><strong>Режимы:</strong> TV, Tabletop<br><strong>Память:</strong> 64GB" }
+      },
+      "Google Pixel 9 Pro": {
+        HY: { name: "Google Pixel 9 Pro", desc: "<strong>Չիպ՝</strong> Tensor G4<br><strong>Տեսախցիկ՝</strong> 50MP Եռակի<br><strong>AI՝</strong> Gemini Nano" },
+        RU: { name: "Google Pixel 9 Pro", desc: "<strong>Чип:</strong> Tensor G4<br><strong>Камера:</strong> 50MP Тройная<br><strong>AI:</strong> Gemini Nano" }
+      },
+      "Samsung Galaxy S24 Ultra": {
+        HY: { name: "Samsung Galaxy S24 Ultra", desc: "<strong>Էկրան՝</strong> QHD+ AMOLED<br><strong>Zoom՝</strong> 10x Optical<br><strong>Կորպուս՝</strong> Տիտան" },
+        RU: { name: "Samsung Galaxy S24 Ultra", desc: "<strong>Экран:</strong> QHD+ AMOLED<br><strong>Zoom:</strong> 10x Optical<br><strong>Корпус:</strong> Титан" }
+      },
+      "Apple iPhone 16 Pro Max": {
+        HY: { name: "Apple iPhone 16 Pro Max", desc: "<strong>Չիպ՝</strong> A18 Pro<br><strong>Տեսախցիկ՝</strong> 48MP Fusion<br><strong>Մարտկոց՝</strong> Լավագույնը" },
+        RU: { name: "Apple iPhone 16 Pro Max", desc: "<strong>Чип:</strong> A18 Pro<br><strong>Камера:</strong> 48MP Fusion<br><strong>Батарея:</strong> Лучшая в истории" }
+      },
+      "Xbox Series X": {
+        HY: { name: "Xbox Series X", desc: "<strong>Հզորություն՝</strong> 12 TFLOPS<br><strong>Խաղեր՝</strong> True 4K 120FPS<br><strong>SSD՝</strong> 1TB" },
+        RU: { name: "Xbox Series X", desc: "<strong>Мощность:</strong> 12 TFLOPS<br><strong>Игры:</strong> True 4K 120FPS<br><strong>SSD:</strong> 1TB" }
+      },
+      "iPad Pro M4 (13-inch)": {
+        HY: { name: "iPad Pro M4 (13\")", desc: "<strong>Էկրան՝</strong> 13\" Tandem OLED<br><strong>Չիպ՝</strong> M4<br><strong>Կապ՝</strong> Wi-Fi 6E" },
+        RU: { name: "iPad Pro M4 (13\")", desc: "<strong>Экран:</strong> 13\" Tandem OLED<br><strong>Чип:</strong> M4<br><strong>Связь:</strong> Wi-Fi 6E" }
+      },
+      "Dyson Airwrap i.d. multi-styler": {
+        HY: { name: "Dyson Airwrap i.d.", desc: "<strong>Smart՝</strong> i.d. curl հաջորդականություն<br><strong>Կապ՝</strong> Bluetooth<br><strong>Ոճավորում՝</strong> Առանց վնասելու" },
+        RU: { name: "Dyson Airwrap i.d.", desc: "<strong>Smart:</strong> i.d. curl последовательность<br><strong>Связь:</strong> Bluetooth<br><strong>Укладка:</strong> Без повреждений" }
+      },
+      "MacBook Pro M3 (14-inch)": {
+        HY: { name: "MacBook Pro M3 (14\")", desc: "<strong>Էկրան՝</strong> Liquid Retina XDR<br><strong>Չիպ՝</strong> M3<br><strong>Մարտկոց՝</strong> 22 ժամ" },
+        RU: { name: "MacBook Pro M3 (14\")", desc: "<strong>Экран:</strong> Liquid Retina XDR<br><strong>Чип:</strong> M3<br><strong>Батарея:</strong> 22 часа" }
+      },
+      "Bose QuietComfort Ultra": {
+        HY: { name: "Bose QC Ultra", desc: "<strong>Աուդիո՝</strong> Spatial Audio<br><strong>ANC՝</strong> World-class<br><strong>Մարտկոց՝</strong> 24 ժամ" },
+        RU: { name: "Bose QC Ultra", desc: "<strong>Аудио:</strong> Spatial Audio<br><strong>ANC:</strong> World-class<br><strong>Батарея:</strong> 24 часа" }
+      },
+      "Motorola Edge 50 Pro": {
+        HY: { name: "Motorola Edge 50 Pro", desc: "<strong>Էկրան՝</strong> 144Hz pOLED<br><strong>Լիցքավորում՝</strong> 125W TurboPower<br><strong>Պաշտպանություն՝</strong> IP68" },
+        RU: { name: "Motorola Edge 50 Pro", desc: "<strong>Экран:</strong> 144Hz pOLED<br><strong>Зарядка:</strong> 125W TurboPower<br><strong>Защита:</strong> IP68" }
+      },
+      "Sony Xperia 1 VI": {
+        HY: { name: "Sony Xperia 1 VI", desc: "<strong>Zoom՝</strong> 85-170mm Optical<br><strong>Էկրան՝</strong> OLED HDR<br><strong>Աուդիո՝</strong> 3.5mm Jack" },
+        RU: { name: "Sony Xperia 1 VI", desc: "<strong>Zoom:</strong> 85-170mm Optical<br><strong>Экран:</strong> OLED HDR<br><strong>Аудио:</strong> 3.5mm Jack" }
+      },
+      "OnePlus 12": {
+        HY: { name: "OnePlus 12", desc: "<strong>Չիպ՝</strong> Snapdragon 8 Gen 3<br><strong>Տեսախցիկ՝</strong> Hasselblad<br><strong>Մարտկոց՝</strong> 5400 mAh" },
+        RU: { name: "OnePlus 12", desc: "<strong>Чип:</strong> Snapdragon 8 Gen 3<br><strong>Камера:</strong> Hasselblad<br><strong>Батарея:</strong> 5400 mAh" }
+      },
+      "Nokia G42 5G": {
+        HY: { name: "Nokia G42 5G", desc: "<strong>Վերանորոգում՝</strong> QuickFix դիզայն<br><strong>Մարտկոց՝</strong> 3 օր<br><strong>Կապ՝</strong> 5G" },
+        RU: { name: "Nokia G42 5G", desc: "<strong>Ремонт:</strong> QuickFix дизайн<br><strong>Батарея:</strong> 3 дня<br><strong>Связь:</strong> 5G" }
+      },
+      "Nothing Phone (2)": {
+        HY: { name: "Nothing Phone (2)", desc: "<strong>Դիզայն՝</strong> Glyph Interface<br><strong>OS՝</strong> Nothing OS 2.0<br><strong>Էկրան՝</strong> LTPO OLED" },
+        RU: { name: "Nothing Phone (2)", desc: "<strong>Дизайн:</strong> Glyph Interface<br><strong>OS:</strong> Nothing OS 2.0<br><strong>Экран:</strong> LTPO OLED" }
+      },
+      "iPhone 17 Pro Max": {
+        HY: { name: "iPhone 17 Pro Max", desc: "<strong>Հիշողություն՝</strong> 2TB<br><strong>RAM՝</strong> 12GB<br><strong>Տեսախցիկ՝</strong> 48MP Triple" },
+        RU: { name: "iPhone 17 Pro Max", desc: "<strong>Память:</strong> 2TB<br><strong>RAM:</strong> 12GB<br><strong>Камера:</strong> 48MP Triple" }
+      }
+    };
+
+    function getTransProduct(name, defaultDesc) {
+      const t = productTranslations[name];
+      if (t && t[currentLang]) return t[currentLang];
+      // Fallback for missing translations: Try to just translate the name if simplistic, else keep English
+      return { name: name, desc: defaultDesc || '' };
+    }
+
+    function getTransCat(name) {
+      if (categoryTranslations[name] && categoryTranslations[name][currentLang]) {
+        return categoryTranslations[name][currentLang];
+      }
+      return name;
+    }
+
+
+    let currentLang = localStorage.getItem('language') || 'HY';
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('language', lang);
+
+      // Update UI Buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.innerText === lang) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      // Update Static Text
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.innerText = translations[lang][key];
+        }
+      });
+
+      // Update Inputs
+      const emailInput = document.getElementById('purchaseEmail');
+      if (emailInput) emailInput.placeholder = translations[lang].email_placeholder;
+
+      // Re-render components that might need translatable static text
+      renderCart();
+      renderCategories();
+      renderProducts(currentCategoryFilter || 'All');
+      initHero();
+    }
+
+    // Initialize
+    changeLanguage(currentLang);
+
+    // Initializations after all definitions (Fixes ReferenceErrors)
+    fetchProducts();
+    fetchCategories();
+
+
+
   </script>
 
 </body>
